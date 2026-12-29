@@ -9,7 +9,7 @@ class CountFour extends AudioWorkletProcessor {
     super();
     this.stems = []; this.gen = 0; this.voices = {};
     this.g = { offset: 0, beat: 40000, beats: 4, secs: [], end: 0, after: 'stop' };
-    this.m = { songGain: 1, click: .8, cue: .9, clickOn: true, cueOn: true, sub: false, tone: 'beep', earMusic: 0, master: 1 };
+    this.m = { songGain: 1, click: .8, cue: .9, clickOn: true, cueOn: true, sub: false, tone: 'beep', pitch: 1, long: 1, accent: 1, only: 0, countBy: 'both', countLvl: 1, earMusic: 0, master: 1 };
     this.r = { music: [0, 1], ears: [0, 1], mono: false };
     this.playing = false; this.pos = 0; this.h = 0; this.pre = null;
     this.q = null; this.loop = false; this.hold = false; this.holdReq = false; this.holdBar = 0;
@@ -68,6 +68,7 @@ class CountFour extends AudioWorkletProcessor {
       case 'fade': if (this.playing) { this.q = null; this.loop = this.holdReq = false; this.fading = true; this.mgT = 0; this.mgS = 1 / (d.sec * sampleRate); } break;
       case 'pad': this.pad(d.on, d.midi, d.sec || 3); break;
       case 'say': if (!this.playing) this.say(d.w); break;
+      case 'try': if (!this.playing) this.trial = { beat: d.beat / 2, n: d.beats, pre: d.bars * d.beats * 2, h: 0, i: 0 }; break;
       case 'test': this.test = { bus: d.bus, i: 0 }; break;
     }
     this.post();
@@ -83,7 +84,7 @@ class CountFour extends AudioWorkletProcessor {
   /* the first bar at or after this line that is still in the song: sections cut out are stepped over */
   onward(bar) { const s = this.g.secs; for (let i = 0; i < s.length; i++) if (s[i].cut && s[i].bar === bar) bar = this.secEnd(i); return bar; }
 
-  cue(bar) { bar = this.onward(bar); this.h = bar * this.B(); this.pos = this.f(this.h); this.pre = null; }
+  cue(bar) { this.soon = false; /* until stream() has looked at the new place */ bar = this.onward(bar); this.h = bar * this.B(); this.pos = this.f(this.h); this.pre = null; }
   start(bar, count) {
     bar = this.onward(bar);
     if (this.playing) this.setTail();
@@ -147,13 +148,11 @@ class CountFour extends AudioWorkletProcessor {
   onBeat(h, B) {
     const half = mod(h, B), bar = Math.floor(h / B), odd = half & 1, b = half >> 1, n = this.g.beats;
     const forced = this.hold || this.pre != null;
-    if ((this.m.clickOn || forced) && (!odd || this.m.sub)) {
-      const strong = !odd && b === 0, mid = !odd && n === 6 && b === 3;
-      const T = { beep: [1760, 1175, .9975], wood: [2100, 1500, .9915], low: [880, 587, .9975] }[this.m.tone] || [1760, 1175, .9975];
-      this.ck = { a: odd ? .35 : strong ? 1 : mid ? .85 : .7, p: 0, f: strong ? T[0] : mid ? (T[0] + T[1]) / 2 : T[1], d: T[2], w: this.m.tone === 'wood' ? .5 : 0 };
-    }
+    const pre = this.pre != null, voiced = this.m.cueOn && this.m.cue > .02, spokenOnly = pre && this.m.countBy === 'voice' && voiced; // never a silent count
+    if ((this.m.clickOn || forced) && !spokenOnly && (!odd || this.m.sub) && (forced || !this.m.only || this.kept(b, n))) this.clickNow(b, n, odd, pre);
     if (odd || !this.m.cueOn) return;
-    if (this.pre != null) {
+    if (pre) {
+      if (this.m.countBy === 'click') return;
       const left = this.pre - bar;
       if (left === 1) this.say(b + 1); else if (left === 2 && n === 4 && !(b & 1)) this.say(b / 2 + 1);
       return;
@@ -161,6 +160,14 @@ class CountFour extends AudioWorkletProcessor {
     const w = this.coming(bar); if (w == null) return;
     if (b === 0) { if (w) this.say(w); }
     else if (b >= (n >= 6 ? n - 3 : 2)) this.say(b + 1);
+  }
+  /* the thinner patterns: only the first beat, or every other one */
+  kept(b, n) { return b === 0 || this.m.only === 2 && (n === 6 ? b === 3 : n === 4 && b === 2); }
+  clickNow(b, n, odd, pre) {
+    const strong = !odd && b === 0, mid = !odd && n === 6 && b === 3, m = this.m, A = m.accent;
+    const T = { beep: [1760, 1175, .9975, 0], wood: [2100, 1500, .9915, .5], low: [880, 587, .9975, 0], stick: [3300, 2700, .984, .9], bell: [1130, 845, .9989, .55], tick: [4600, 3600, .965, .3] }[m.tone] || [1760, 1175, .9975, 0], half = (T[0] + T[1]) / 2;
+    const f = A === 0 ? T[1] : strong ? (A < 1 ? half : T[0]) : mid && A === 1 ? half : T[1], a = odd ? .35 : A === 0 ? .8 : strong ? (A < 1 ? .85 : 1) : mid ? .85 : .7;
+    this.ck = { a: a * (pre ? m.countLvl : 1), p: 0, f: f * m.pitch, d: T[2] ** (1 / m.long), w: T[3] };
   }
   say(w) { const d = this.voices[w]; if (d) this.vo = { d, i: 0 }; }
 
@@ -249,6 +256,7 @@ class CountFour extends AudioWorkletProcessor {
   process(_, outs) {
     const out = outs[0], N = out.length, n = out[0].length, { mL, mR, eL, eR } = this.buf;
     for (const b of [mL, mR, eL, eR, ...this.direct.filter(Boolean)]) b.fill(0, 0, n);
+    if (this.trial) this.tryOut(n);
     let o = 0;
     while (o < n) {
       let r = n - o;
@@ -278,6 +286,19 @@ class CountFour extends AudioWorkletProcessor {
     for (let j = 0; j < n; j += 2) { const a = Math.abs(mL[j]), b = Math.abs(eL[j]); if (a > this.pk.m) this.pk.m = a; if (b > this.pk.e) this.pk.e = b; }
     if (++this.nBlock % 12 === 0) { this.stream(); this.post(); }
     return true;
+  }
+
+  /* the settings page: the count-in, then one bar as it would sound under the song */
+  tryOut(n) {
+    const t = this.trial, B = t.n * 2; if (this.playing) { this.trial = null; return; }
+    if (t.i >= t.h * t.beat) {
+      if (t.h >= t.pre + B) { this.trial = null; return; }
+      const half = t.h % B, odd = half & 1, b = half >> 1, pre = t.h < t.pre, left = (t.pre - t.h) / B, voiced = this.m.cueOn && this.m.cue > .02;
+      if ((pre || this.m.clickOn) && !(pre && this.m.countBy === 'voice' && voiced) && (!odd || this.m.sub) && (pre || !this.m.only || this.kept(b, t.n))) this.clickNow(b, t.n, odd, pre);
+      if (pre && !odd && this.m.cueOn && this.m.countBy !== 'click') { if (left <= 1) this.say(b + 1); else if (left <= 2 && t.n === 4 && !(b & 1)) this.say(b / 2 + 1); }
+      t.h++;
+    }
+    t.i += n;
   }
 
   /* ---------- keep the next seconds, and the start of every section, in memory ---------- */
