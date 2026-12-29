@@ -41,7 +41,8 @@ claude-share{flex:none}claude-share:not(:defined){display:none}
 #home{display:grid;grid-template-columns:270px minmax(0,1fr) 290px;gap:28px;align-items:start;align-content:start}
 #home>section{display:grid;gap:12px}.sets .head{justify-content:space-between;flex-wrap:nowrap}
 #sets{display:grid;gap:8px}
-.card{display:grid;justify-items:start;gap:3px;text-align:left;padding:12px 14px;background:var(--pan);font-weight:500;width:100%}
+#trial{grid-column:1/-1;background:var(--pan);border-radius:12px;padding:12px 16px}#trial a,#note a{color:var(--sand);font-weight:700;overflow-wrap:anywhere}#note a{font-size:18px}#setdate.none{color:var(--mut);opacity:.6}
+.card{display:grid;justify-content:stretch;justify-items:start;gap:3px;text-align:left;padding:12px 14px;background:var(--pan);font-weight:500;width:100%}
 .card b{font-size:18px;font-weight:700;overflow-wrap:anywhere}.card small,.card span{font-size:15px;color:var(--mut)}
 .card.cur{background:var(--sand)!important;color:var(--sandk)}.card.cur small,.card.cur span{color:#4c472f}
 .planhead{display:grid;grid-template-columns:minmax(0,1fr) 170px auto;gap:12px;align-items:end}.planhead label{display:grid;gap:4px;font-size:15px;color:var(--mut)}.planhead input{color:var(--ink)}
@@ -117,7 +118,7 @@ article li{margin-bottom:6px}article ol,article ul{padding-left:22px}
 #busy{position:fixed;inset:0;background:rgba(3,24,24,.86);display:grid;place-items:center;z-index:8;padding:20px}#busy>div{display:grid;gap:14px;width:min(420px,100%);font-size:20px}#note{position:fixed;inset:0;background:rgba(3,24,24,.86);display:grid;place-items:center;z-index:8;padding:20px}#note>div{background:var(--pan);border-radius:16px;padding:24px;width:min(460px,100%);display:grid;gap:14px}#note .go{font-size:18px}progress{width:100%;height:12px;accent-color:var(--hot)}
 body.locked nav,body.locked .mix,body.locked .set{opacity:.35;pointer-events:none}
 body.drag::after{content:"Drop the stems of one song";position:fixed;inset:12px;border:4px dashed var(--sand);border-radius:18px;background:rgba(3,24,24,.86);display:grid;place-items:center;font-size:28px;font-weight:700;z-index:9}
-@media(max-width:1180px){#home{grid-template-columns:240px minmax(0,1fr);gap:24px}#home .sets{grid-row:1/3}#home .add{grid-column:2}.planhead{grid-template-columns:minmax(0,1fr) 160px}.planhead .go{grid-column:1/-1}}
+@media(max-width:1180px){#home{grid-template-columns:240px minmax(0,1fr);gap:24px}#home .sets{grid-row:span 2}#home .add{grid-column:2}.planhead{grid-template-columns:minmax(0,1fr) 160px}.planhead .go{grid-column:1/-1}}
 @media(max-width:920px){header{flex-wrap:wrap;gap:6px 10px}nav{order:3;flex-basis:100%}.chip{margin-left:auto}}
 @media(max-width:1080px){#stage{grid-template-columns:200px minmax(0,1fr)}.mix{grid-column:1/-1;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px 20px}.mix h2{grid-column:1/-1}}
 @media(min-width:721px) and (max-width:1300px){.transport{grid-template-columns:repeat(5,minmax(0,1fr))}.transport .go{grid-column:1/-1}.transport button{font-size:15px}}
@@ -146,12 +147,13 @@ header{padding:8px 12px}nav button{flex:1;padding:8px 4px}
 <div id="alert" role="alert" hidden></div>
 
 <main id="home" class="view">
+  <p id="trial" hidden></p>
   <section class="sets" aria-label="Set lists">
     <div class="row head"><h2>Set lists</h2><button id="newset" class="btn">New set list</button></div>
     <div id="sets"></div>
   </section>
   <section class="plan" aria-label="Songs in this set list">
-    <div class="planhead"><label>Name<input id="setname" type="text" maxlength="60"></label><label>Date<input id="setdate" type="date"></label><button id="onstage" class="go">Open on stage</button></div>
+    <div class="planhead"><label>Name<input id="setname" type="text" maxlength="60"></label><label><span id="datelabel">Date</span><input id="setdate" type="date"></label><button id="onstage" class="go">Open on stage</button></div>
     <p id="setsum" class="note"></p>
     <ol id="plan"></ol>
     <div class="row"><button id="sendset" class="soft">Send set list to another device</button><button id="delset" class="soft">Delete set list</button></div>
@@ -1168,7 +1170,7 @@ function drawLibrary() {
   if (forgetful) $('library').append(el('p', { className: 'note', textContent: 'Opened this way, Safari can forget your songs and set lists when it closes. Keep the zip files, or use Chrome on the Mac.' }));
 }
 function drawHome() {
-  const S = set(); if ($('setname').value !== S.name && document.activeElement !== $('setname')) $('setname').value = S.name; $('setdate').value = S.date || '';
+  const S = set(); if ($('setname').value !== S.name && document.activeElement !== $('setname')) $('setname').value = S.name; $('setdate').value = S.date || ''; $('datelabel').textContent = dayOf(S.date) ? 'Date' : 'Date, not chosen yet'; $('setdate').classList.toggle('none', !dayOf(S.date));
   drawCards(); drawPlan(); drawLibrary();
 }
 const sectionButtons = (s, box, make) => box.replaceChildren(...s.sections.map(make));
@@ -1303,6 +1305,9 @@ async function bringIn(files, into) {
 const TOOL = [
   { url: 'https://registry.npmjs.org/demucs/-/demucs-1.0.0.tgz', size: 98176342, files: { model: ['package/htdemucs.onnx', 'da9e5101ee0804d04933974b59d8aae9c862e80e14f2f24e7c74cae76bdbe748'] } },
   { url: 'https://registry.npmjs.org/onnxruntime-web/-/onnxruntime-web-1.23.0.tgz', size: 25486404, files: { js: ['package/dist/ort.bundle.min.mjs', '62949a0e94514eb6d07f8a1e156daee7aac495420bb6547efbad58c68dbeb651'], wasm: ['package/dist/ort-wasm-simd-threaded.jsep.wasm', '938bd5e845aaac341253f2e72af81c41be45e05c61ac055eedddee9010c57415'] } }];
+/* build.py fills this in for the claude.ai page only: where the full app lives */
+const HOME = '';
+const homeLink = () => HOME ? el('a', { href: HOME, target: '_blank', rel: 'noopener', textContent: HOME.replace(/^https:\/\/|\/$/g, '') }) : null;
 const inside = (() => { try { return window.top !== window || !!window.claude; } catch (e) { return true; } })();
 let tool = null, splitting = null;
 async function getTool() {
@@ -1316,10 +1321,15 @@ async function getTool() {
   await DB.put('pcm', [['splitter', out]]).catch(() => {}); return tool = out;
 }
 const minutes = s => s < 90 ? 'about a minute' : 'about ' + Math.round(s / 60) + ' minutes';
+function cantSplit() {
+  if (phone) note('Split songs on the Mac', 'Splitting needs more memory than an iPad or iPhone gives a web page. Split the song on the Mac, then use Send song to another device.');
+  else if (inside) note('Split songs in Chrome', HOME ? ['Claude blocks the splitter\'s download in this window. Open the full app in Chrome on your Mac and press the same button there:', homeLink(), 'It is the same app, with its own songs. It keeps them after you close it.'] : 'This window blocks the splitter\'s download. Open the Count Four file by itself in Chrome on your Mac and press the same button there.');
+  else return false;
+  return true;
+}
 async function askSplit(files) {
   const f = files[0]; if (!f) return; if (st.playing) return toast('Stop the song first.');
-  if (phone) return note('Split songs on the Mac', 'Splitting needs more memory than an iPad or iPhone gives a web page. Split the song on the Mac, then use Send song to another device.');
-  if (inside) return note('Open the Mac version to split songs', 'This window is not allowed to fetch the splitter. Use the Count Four file in Chrome on your Mac, or the app\'s own web address. Both have this same button.');
+  if (cantSplit()) return;
   if (await DB.get('pcm', 'splitter').catch(() => null) || tool) return splitSong(f);
   note('Get the splitter first?', 'It is a 124 MB download, once. After that it works without internet, and your songs never leave this computer. The model was made by Meta and is offered for personal and research use only. That may not cover a church service, so use the stems for practice unless you find out that it is allowed.', 'Download and split', () => splitSong(f));
 }
@@ -1351,7 +1361,7 @@ async function splitSong(f, cpu) {
     if (m === 'stopped' || job.off) toast('Stopped. Nothing was added.'); else if (e && e.name === 'QuotaExceededError') noRoom(e); else note('The song was not split', m === 'read' ? 'That file could not be read. Try a WAV or MP3.' : m === 'long' ? 'It is longer than 20 minutes. Cut it down to one song first.' : m === 'download' || /fetch|network/i.test(m) ? 'The splitter did not download. Check the internet and try again.' : 'The splitter stopped partway. Close other tabs and try again. It works best in Chrome on the Mac.');
   } finally { if (splitting === job) { splitting = null; busyOff(); $('busyx').hidden = true; $('busyn').textContent = ''; draw(); } }
 }
-function note(title, text, act, fn) { const n = $('note'), shut = () => { n.hidden = true; }; n.firstElementChild.replaceChildren(el('h2', { textContent: title }), ...[].concat(text).filter(Boolean).map(t => el('p', { textContent: t })), el('div', { className: 'row' }, act ? el('button', { className: 'go', textContent: act, onclick: () => { shut(); fn(); } }) : null, el('button', { className: 'soft', textContent: act ? 'Not now' : 'OK', onclick: shut }))); n.hidden = false; const b = n.querySelector('button'); if (b) b.focus(); }
+function note(title, text, act, fn) { const n = $('note'), shut = () => { n.hidden = true; }; n.firstElementChild.replaceChildren(el('h2', { textContent: title }), ...[].concat(text).filter(Boolean).map(t => el('p', null, t)), el('div', { className: 'row' }, act ? el('button', { className: 'go', textContent: act, onclick: () => { shut(); fn(); } }) : null, el('button', { className: 'soft', textContent: act ? 'Not now' : 'OK', onclick: shut }))); n.hidden = false; const b = n.querySelector('button'); if (b) b.focus(); }
 /* One zip with the audio, tempos, sections and levels of some songs, for another device. */
 const PACK = 'count-four-set-up.json';
 /* The whole song as one file, played through the same engine: click and guide on one side, music on the other. */
@@ -1467,6 +1477,8 @@ function wire() {
   $('sendset').onclick = () => { const S = set(); sendSongs(S.ids.map(i => songs.get(i)).filter(Boolean), S.name, S); };
   $('delset').onclick = () => { if (st.playing) return toast('Stop the song first.'); const S = set(), i = sets.indexOf(S); sets.splice(i, 1); choose(order()[0].id); toast(S.name + ' deleted. Its songs are still here.', 'Undo', () => { sets.splice(i, 0, S); choose(S.id); }); };
   $('files').onchange = e => { const f = [...e.target.files]; e.target.value = ''; bringIn(f); }; $('morefiles').onchange = e => { const f = [...e.target.files]; e.target.value = ''; bringIn(f, cur()); };
+  $('splitfile').onclick = e => { if (st.playing) { e.preventDefault(); toast('Stop the song first.'); } else if (cantSplit()) e.preventDefault(); }; /* say so before anyone picks a file */
+  if (inside && HOME) { $('trial').hidden = false; $('trial').append('This window is for trying the app. For splitting songs and for services, open it in Chrome: ', homeLink()); }
   $('splitfile').onchange = e => { const f = [...e.target.files]; e.target.value = ''; askSplit(f); };
   $('mark').onclick = () => { const s = cur(), late = st.beat < s.beats / 2 ? st.bar : st.bar + 1; addSection(s, late); };
   $('dup').onclick = async () => { const s = cur(); if (!s.demo) return toast('To copy a song, add its stems again under another name.'); const c = { ...structuredClone({ ...s, stems: s.stems.map(({ env, ...x }) => x) }), id: uid(), title: s.title + ' copy' }; songs.set(c.id, c); set().ids.push(c.id); saveSong(c); saveCfg(); pick(c.id); };
