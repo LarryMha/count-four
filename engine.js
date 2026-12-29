@@ -67,6 +67,7 @@ class CountFour extends AudioWorkletProcessor {
         break;
       case 'fade': if (this.playing) { this.q = null; this.loop = this.holdReq = false; this.fading = true; this.mgT = 0; this.mgS = 1 / (d.sec * sampleRate); } break;
       case 'pad': this.pad(d.on, d.midi, d.sec || 3); break;
+      case 'say': if (!this.playing) this.say(d.w); break;
       case 'test': this.test = { bus: d.bus, i: 0 }; break;
     }
     this.post();
@@ -79,8 +80,12 @@ class CountFour extends AudioWorkletProcessor {
   secAt(bar) { let r = -1; const s = this.g.secs; for (let i = 0; i < s.length; i++) if (s[i].bar <= bar) r = i; return r; }
   secEnd(i) { return i + 1 < this.g.secs.length ? this.g.secs[i + 1].bar : this.g.end; }
 
-  cue(bar) { this.h = bar * this.B(); this.pos = this.f(this.h); this.pre = null; }
+  /* the first bar at or after this line that is still in the song: sections cut out are stepped over */
+  onward(bar) { const s = this.g.secs; for (let i = 0; i < s.length; i++) if (s[i].cut && s[i].bar === bar) bar = this.secEnd(i); return bar; }
+
+  cue(bar) { bar = this.onward(bar); this.h = bar * this.B(); this.pos = this.f(this.h); this.pre = null; }
   start(bar, count) {
+    bar = this.onward(bar);
     if (this.playing) this.setTail();
     else for (const s of this.stems) s.g = s.mute ? 0 : s.gain * (s.role === 'music' ? this.m.songGain : 1);
     this.playing = true; this.hold = this.holdReq = false; this.fading = false; this.q = null;
@@ -117,9 +122,10 @@ class CountFour extends AudioWorkletProcessor {
         back(); this.loop = false; return to;
       }
     }
-    if (this.holdReq) { this.holdReq = false; this.hold = true; this.holdBar = bar; this.mgT = 0; this.mgS = 1 / this.g.beat; return bar; }
+    if (this.holdReq) { this.holdReq = false; this.hold = true; this.holdBar = this.onward(bar); this.mgT = 0; this.mgS = 1 / this.g.beat; return bar; }
     if (this.hold) return this.holdBar;
     if (this.loop) { const s = this.secAt(bar - 1); if (s >= 0 && bar === this.secEnd(s)) return this.g.secs[s].bar; }
+    bar = this.onward(bar);
     if (bar >= this.g.end) {
       this.port.postMessage({ t: 'ended', after: this.g.after });
       if (this.g.after === 'click') { this.hold = true; this.holdBar = bar; this.mgT = 0; this.mgS = 1 / this.g.beat; return bar; }
@@ -136,7 +142,7 @@ class CountFour extends AudioWorkletProcessor {
     }
     if (this.hold || this.holdReq) return null;
     if (this.loop) { const c = this.secAt(bar); if (c >= 0) return bar + 1 === this.secEnd(c) ? s[c].word || '' : null; }
-    const n = s.find(x => x.bar === bar + 1); return n ? n.word || '' : null;
+    const to = this.onward(bar + 1), n = s.find(x => x.bar === to); return n ? n.word || '' : null;
   }
   onBeat(h, B) {
     const half = mod(h, B), bar = Math.floor(h / B), odd = half & 1, b = half >> 1, n = this.g.beats;
