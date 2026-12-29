@@ -1,6 +1,8 @@
 /* Count Four audio engine. Runs on the browser's audio thread.
    One playhead drives every stem, the click, the voice cues and the section jumps,
-   so nothing can drift apart. Positions are whole samples; jumps happen on bar lines. */
+   so nothing can drift apart. Positions are whole samples; jumps happen on bar lines.
+   Bars count the song in the order it is played. When sections are reordered, `d` is how far
+   the recording is from the playhead: sound is always read at pos + d. */
 const CHUNK = 48000, AHEAD = 10, PIN = 3, TAIL = 2400;
 const mod = (a, b) => ((a % b) + b) % b;
 
@@ -11,7 +13,7 @@ class CountFour extends AudioWorkletProcessor {
     this.g = { offset: 0, beat: 40000, beats: 4, secs: [], end: 0, after: 'stop' };
     this.m = { songGain: 1, click: .8, cue: .9, clickOn: true, cueOn: true, sub: false, tone: 'beep', pitch: 1, long: 1, accent: 1, only: 0, countBy: 'both', countLvl: 1, earMusic: 0, master: 1 };
     this.r = { music: [0, 1], ears: [0, 1], mono: false };
-    this.playing = false; this.pos = 0; this.h = 0; this.pre = null;
+    this.playing = false; this.pos = 0; this.d = 0; this.h = 0; this.pre = null;
     this.q = null; this.loop = false; this.hold = false; this.holdReq = false; this.holdBar = 0;
     this.mg = 1; this.mgT = 1; this.mgS = 1; this.fading = false; this.inG = 1;
     this.tail = null; this.ck = { a: 0, p: 0, f: 1000, d: .99, w: 0 }; this.vo = null;
@@ -31,10 +33,9 @@ class CountFour extends AudioWorkletProcessor {
         this.stems = d.stems.map(s => ({ ...s, c: new Map(), g: s.mute ? 0 : s.gain, pk: 0, n: Math.ceil(s.len / CHUNK) }));
         this.g = d.grid; this.loop = false; this.q = null; this.cue(d.bar || 0); break;
       case 'grid': {
-        this.g = d.grid; this.wantKey = '';
-        this.h = Math.ceil((this.pos - this.g.offset) / (this.g.beat / 2) - 1e-6);
-        if (!this.playing) this.cue(d.bar || 0);
-        if (this.q && this.q.i >= this.g.secs.length) this.q = null;
+        const old = this.g, was = this.q && this.q.i >= 0 && old.secs[this.q.i]; this.g = d.grid; this.wantKey = '';
+        if (this.playing) this.carry(old); else this.cue(d.bar || 0);
+        if (was) { const i = was.id == null ? this.q.i : this.g.secs.findIndex(s => s.id === was.id); if (i >= 0 && i < this.g.secs.length) this.q.i = i; else this.q = null; }
         break;
       }
       case 'chunk': {
@@ -81,16 +82,35 @@ class CountFour extends AudioWorkletProcessor {
   secAt(bar) { let r = -1; const s = this.g.secs; for (let i = 0; i < s.length; i++) if (s[i].bar <= bar) r = i; return r; }
   secEnd(i) { return i + 1 < this.g.secs.length ? this.g.secs[i + 1].bar : this.g.end; }
 
+  /* samples between a bar as played and the same bar in the recording */
+  away(bar) { const s = this.g.secs[this.secAt(bar)]; return !s || s.src == null || s.src === s.bar ? 0 : this.f(s.src * this.B()) - this.f(s.bar * this.B()); }
+  /* the song was edited while it plays: stay on the same moment of the recording, wherever that now sits */
+  carry(old) {
+    const S = this.g.secs, off = b => { const s = old.secs.filter(x => x.bar <= b).pop(); return s || null; };
+    const find = (sb, id) => { const fits = S.map((s, i) => i).filter(i => { const a = S[i].src == null ? S[i].bar : S[i].src; return sb >= a && sb < a + this.secEnd(i) - S[i].bar; }), i = fits.find(i => id != null && S[i].id === id); const k = i != null ? i : fits.find(i => !S[i].cut); return k == null ? null : S[k].bar + sb - (S[k].src == null ? S[k].bar : S[k].src); };
+    const src = b => { const s = off(b); return s && s.src != null ? s.src + b - s.bar : b; }, id = b => { const s = off(b); return s ? s.id : null; };
+    if (this.pre != null) {
+      const left = (old.offset + this.pre * old.beats * old.beat - this.pos) / old.beat, to = find(src(this.pre), id(this.pre));
+      this.pre = this.onward(to == null ? Math.max(0, Math.min(this.pre, this.g.end - 1)) : to); this.d = this.away(this.pre); this.pos = Math.round(this.f(this.pre * this.B()) - left * this.g.beat);
+    } else {
+      const vb = Math.floor((this.pos - old.offset) / (old.beat * old.beats) + 1e-6), sp = this.pos + this.d, sb = Math.floor((sp - this.g.offset) / (this.g.beat * this.g.beats) + 1e-6), to = find(sb, id(vb));
+      if (to != null) { const n = this.away(to); this.pos = sp - n; this.d = n; if (this.hold) this.holdBar += to - vb; }
+      else if (this.g.mapped) { this.setTail(); this.inG = 0; const nb = Math.min(vb, this.g.end - 1); this.d = this.away(nb); this.pos = this.f(nb * this.B()) + Math.round(mod(this.pos - old.offset, old.beat * old.beats)); }
+      else { this.pos = sp; this.d = 0; }
+    }
+    this.h = Math.ceil((this.pos - this.g.offset) / (this.g.beat / 2) - 1e-6);
+  }
+
   /* the first bar at or after this line that is still in the song: sections cut out are stepped over */
   onward(bar) { const s = this.g.secs; for (let i = 0; i < s.length; i++) if (s[i].cut && s[i].bar === bar) bar = this.secEnd(i); return bar; }
 
-  cue(bar) { this.soon = false; /* until stream() has looked at the new place */ bar = this.onward(bar); this.h = bar * this.B(); this.pos = this.f(this.h); this.pre = null; }
+  cue(bar) { this.soon = false; /* until stream() has looked at the new place */ bar = this.onward(bar); this.h = bar * this.B(); this.pos = this.f(this.h); this.d = this.away(bar); this.pre = null; }
   start(bar, count) {
     bar = this.onward(bar);
     if (this.playing) this.setTail();
     else for (const s of this.stems) s.g = s.mute ? 0 : s.gain * (s.role === 'music' ? this.m.songGain : 1);
     this.playing = true; this.hold = this.holdReq = false; this.fading = false; this.q = null;
-    this.h = (bar - count) * this.B(); this.pos = this.f(this.h);
+    this.h = (bar - count) * this.B(); this.pos = this.f(this.h); this.d = this.away(bar);
     this.pre = count ? bar : null; this.preN = count;
     this.mg = this.mgT = 1; this.inG = 0; this.miss = 0; this.fresh = !count;
   }
@@ -98,14 +118,16 @@ class CountFour extends AudioWorkletProcessor {
     if (this.playing && fade) this.setTail(1440);
     this.playing = false; this.hold = this.holdReq = false; this.q = null; this.pre = null; this.fading = false; this.vo = null;
   }
-  setTail(n = TAIL) { if (this.pre == null && this.mg > 0) this.tail = { p: this.pos, n, i: 0, mg: this.mg }; }
+  setTail(n = TAIL) { if (this.pre == null && this.mg > 0) this.tail = { p: this.pos + this.d, n, i: 0, mg: this.mg }; }
 
   tick() {
     const B = this.B(); let h = this.h;
     if (mod(h, B) === 0) {
       const bar = h / B, nb = this.barline(bar);
       if (!this.playing) return;
-      if (nb !== bar) { this.setTail(); this.inG = 0; h = nb * B; this.pos = this.f(h); }
+      const d = this.pre == null ? this.away(nb) : this.d, moved = nb !== bar || Math.abs(d - this.d) > 1; // one sample is only rounding, not a move
+      if (moved) { if (!this.tailDone) this.setTail(); this.inG = 0; if (nb !== bar) { h = nb * B; this.pos = this.f(h); } this.d = d; }
+      this.tailDone = false;
     }
     this.onBeat(h, B); this.h = h + 1;
   }
@@ -129,7 +151,7 @@ class CountFour extends AudioWorkletProcessor {
     bar = this.onward(bar);
     if (bar >= this.g.end) {
       this.port.postMessage({ t: 'ended', after: this.g.after });
-      if (this.g.after === 'click') { this.hold = true; this.holdBar = bar; this.mgT = 0; this.mgS = 1 / this.g.beat; return bar; }
+      if (this.g.after === 'click') { if (this.g.mapped) { this.setTail(); this.mg = 0; } this.hold = true; this.holdBar = bar; this.mgT = 0; this.mgS = 1 / this.g.beat; return bar; }
       this.halt(true);
     }
     return bar;
@@ -193,7 +215,7 @@ class CountFour extends AudioWorkletProcessor {
     const { mL, mR, eL, eR, tL, tR } = this.buf, live = this.playing && this.pre == null;
     for (const pass of [0, 1]) {
       if (pass ? !this.tail : !live) continue;
-      const T = this.tail, p = pass ? T.p + T.i : this.pos;
+      const T = this.tail, p = pass ? T.p + T.i : this.pos + this.d;
       for (const s of this.stems) {
         const music = s.role === 'music';
         const target = s.mute || (!music && this.hold) ? 0 : s.gain * (music ? this.m.songGain : 1);
@@ -303,11 +325,12 @@ class CountFour extends AudioWorkletProcessor {
 
   /* ---------- keep the next seconds, and the start of every section, in memory ---------- */
   stream() {
-    const base = Math.max(0, Math.floor(Math.max(this.pos, this.pre != null ? this.f(this.pre * this.B()) : 0) / CHUNK));
-    const key = this.gen + ':' + base;
+    const base = Math.max(0, Math.floor((this.pre != null ? this.f(this.pre * this.B()) + this.d : this.pos + this.d) / CHUNK));
+    const key = this.gen + ':' + base + (this.hold ? ':' + this.holdBar : '');
     if (key !== this.wantKey) {
       const w = []; for (let i = 0; i <= AHEAD; i++) w.push(base + i);
-      for (const s of this.g.secs) { const c = Math.max(0, Math.floor(this.f(s.bar * this.B()) / CHUNK)); for (let i = 0; i < PIN; i++) w.push(c + i); }
+      for (const s of this.g.secs) { const c = Math.max(0, Math.floor(this.f((s.src == null ? s.bar : s.src) * this.B()) / CHUNK)); for (let i = 0; i < PIN; i++) w.push(c + i); }
+      if (this.hold) { const c = Math.max(0, Math.floor((this.f(this.holdBar * this.B()) + this.away(this.holdBar)) / CHUNK)); w.push(c, c + 1); } // where the band comes back in
       this.want = [...new Set(w)]; this.wantKey = key;
       const keep = new Set(this.want); keep.add(base - 1); if (this.tail) keep.add(Math.floor(this.tail.p / CHUNK));
       for (const s of this.stems) for (const i of s.c.keys()) if (!keep.has(i)) s.c.delete(i);
