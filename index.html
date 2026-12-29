@@ -38,7 +38,22 @@ claude-share{flex:none}claude-share:not(:defined){display:none}
 .set li>button.cur{background:var(--pan2);font-weight:700}
 .set li small{color:var(--mut);white-space:nowrap;font-size:14px;font-weight:500}
 .set li button.ic{padding:0;width:38px;flex:none}
-#library{display:grid;gap:6px;margin-bottom:10px}
+#home{display:grid;grid-template-columns:270px minmax(0,1fr) 290px;gap:28px;align-items:start;align-content:start}
+#home>section{display:grid;gap:12px}.sets .head{justify-content:space-between;flex-wrap:nowrap}
+#sets{display:grid;gap:8px}
+.card{display:grid;justify-items:start;gap:3px;text-align:left;padding:12px 14px;background:var(--pan);font-weight:500;width:100%}
+.card b{font-size:18px;font-weight:700;overflow-wrap:anywhere}.card small,.card span{font-size:15px;color:var(--mut)}
+.card.cur{background:var(--sand)!important;color:var(--sandk)}.card.cur small,.card.cur span{color:#4c472f}
+.planhead{display:grid;grid-template-columns:minmax(0,1fr) 170px auto;gap:12px;align-items:end}.planhead label{display:grid;gap:4px;font-size:15px;color:var(--mut)}.planhead input{color:var(--ink)}
+#setname{font-size:20px;font-weight:700;height:52px}#setdate{height:52px}.planhead .go{min-height:52px;padding:8px 20px;font-size:19px}
+#plan{list-style:none;padding:0;display:grid;gap:6px}
+#plan li{display:grid;grid-template-columns:minmax(0,1fr) 44px 44px 44px;gap:4px;align-items:center;background:var(--pan);border-radius:12px;padding:4px}
+#plan .name{background:none;justify-content:flex-start;text-align:left;gap:14px;min-height:58px;padding:6px 10px}
+#plan .name i{font-style:normal;font-size:24px;font-weight:800;font-stretch:75%;color:var(--sand);min-width:1.1em;font-variant-numeric:tabular-nums}
+#plan .name span{display:grid;gap:2px}#plan .name b{font-size:18px;overflow-wrap:anywhere}#plan small{font-size:15px;font-weight:500;color:var(--mut)}#plan small.bad{color:var(--hot)}
+#plan li.cur{box-shadow:inset 0 0 0 2px var(--sand)}#plan .ic{padding:0;background:none;font-size:20px}
+#library{display:grid;gap:6px}#library button{justify-content:flex-start;text-align:left;font-weight:500;background:var(--pan)}#library button span{flex:1;overflow-wrap:anywhere}#library small{color:var(--mut);font-size:14px;white-space:nowrap}#library b{color:var(--sand);font-size:20px;line-height:1}
+input[type=date]{height:44px;border-radius:10px;border:1px solid var(--ln);background:var(--bg);padding:0 10px;width:100%;font-size:16px;-webkit-appearance:none;appearance:none}
 .songline{display:flex;align-items:baseline;gap:6px 16px;flex-wrap:wrap}
 h1{font-size:30px;line-height:1.05;font-weight:700}#facts{color:var(--mut)}
 .big{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;align-items:end;margin-top:14px}
@@ -98,15 +113,18 @@ article li{margin-bottom:6px}article ol,article ul{padding-left:22px}
 .keys{display:grid;grid-template-columns:auto 1fr;gap:6px 18px}.keys dt{font-weight:700}.keys dd{margin:0}
 #toast{position:fixed;left:50%;bottom:max(20px,env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:#0b2a2a;border-radius:12px;padding:10px 16px;z-index:9;display:flex;gap:12px;align-items:center;max-width:calc(100vw - 32px);font-weight:500}
 #toast button{background:#0b2a2a;color:var(--ink);min-height:40px}
-#busy{position:fixed;inset:0;background:rgba(3,24,24,.86);display:grid;place-items:center;z-index:8;padding:20px}#busy>div{display:grid;gap:14px;width:min(420px,100%);font-size:20px}#note{position:fixed;inset:0;background:rgba(3,24,24,.86);display:grid;place-items:center;z-index:8;padding:20px}#note>div{background:var(--pan);border-radius:16px;padding:24px;width:min(460px,100%);display:grid;gap:14px}#note .go{font-size:18px}.set label+input+label{margin-top:8px}progress{width:100%;height:12px;accent-color:var(--hot)}
+#busy{position:fixed;inset:0;background:rgba(3,24,24,.86);display:grid;place-items:center;z-index:8;padding:20px}#busy>div{display:grid;gap:14px;width:min(420px,100%);font-size:20px}#note{position:fixed;inset:0;background:rgba(3,24,24,.86);display:grid;place-items:center;z-index:8;padding:20px}#note>div{background:var(--pan);border-radius:16px;padding:24px;width:min(460px,100%);display:grid;gap:14px}#note .go{font-size:18px}progress{width:100%;height:12px;accent-color:var(--hot)}
 body.locked nav,body.locked .mix,body.locked .set{opacity:.35;pointer-events:none}
 body.drag::after{content:"Drop the stems of one song";position:fixed;inset:12px;border:4px dashed var(--sand);border-radius:18px;background:rgba(3,24,24,.86);display:grid;place-items:center;font-size:28px;font-weight:700;z-index:9}
+@media(max-width:1180px){#home{grid-template-columns:240px minmax(0,1fr);gap:24px}#home .sets{grid-row:1/3}#home .add{grid-column:2}.planhead{grid-template-columns:minmax(0,1fr) 160px}.planhead .go{grid-column:1/-1}}
+@media(max-width:920px){header{flex-wrap:wrap;gap:6px 10px}nav{order:3;flex-basis:100%}.chip{margin-left:auto}}
 @media(max-width:1080px){#stage{grid-template-columns:200px minmax(0,1fr)}.mix{grid-column:1/-1;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px 20px}.mix h2{grid-column:1/-1}}
 @media(min-width:721px) and (max-width:1300px){.transport{grid-template-columns:repeat(5,minmax(0,1fr))}.transport .go{grid-column:1/-1}.transport button{font-size:15px}}
 @media(pointer:coarse){.st button,.chip{min-height:44px}.st input,input[type=range]{height:44px}#jumps button{min-height:64px}}
 @media(min-width:1081px) and (max-height:860px){#line{height:72px}#wave{height:46px}.cur strong{font-size:clamp(56px,8vw,96px)}.transport{margin:10px 0 8px}.transport button{min-height:52px}}
 @media(max-width:720px){
-header{flex-wrap:wrap;gap:6px 10px;padding:8px 12px}nav{order:3;flex-basis:100%}nav button{flex:1;padding:8px 4px}.chip{margin-left:auto}
+header{padding:8px 12px}nav button{flex:1;padding:8px 4px}
+#home{grid-template-columns:minmax(0,1fr);gap:20px}#home .sets{grid-row:auto}#home .add{grid-column:1}#sets{display:flex;overflow-x:auto;padding-bottom:4px}.card{width:200px;flex:none}.planhead{grid-template-columns:minmax(0,1fr)}
 .view{padding:12px}#stage{grid-template-columns:minmax(0,1fr)}.now{order:-1}.big{grid-template-columns:minmax(0,1fr) minmax(0,.55fr);gap:12px}
 .cur strong{font-size:clamp(48px,17vw,84px)}
 .transport{grid-template-columns:repeat(3,minmax(0,1fr))}.transport .go{grid-column:1/-1}
@@ -118,7 +136,7 @@ header{flex-wrap:wrap;gap:6px 10px;padding:8px 12px}nav{order:3;flex-basis:100%}
 <header>
   <b class="brand">Count Four</b>
   <nav aria-label="Views">
-    <button id="tab-stage" data-tab="stage">Stage</button><button id="tab-song" data-tab="song">Song</button><button id="tab-sound" data-tab="sound">Sound</button><button id="tab-help" data-tab="help">Help</button>
+    <button id="tab-home" data-tab="home">Set lists</button><button id="tab-stage" data-tab="stage">Stage</button><button id="tab-song" data-tab="song">Song</button><button id="tab-sound" data-tab="sound">Sound</button><button id="tab-help" data-tab="help">Help</button>
   </nav>
   <button id="outchip" class="chip" title="Where the click is going"></button>
   <span id="clock"></span>
@@ -126,15 +144,33 @@ header{flex-wrap:wrap;gap:6px 10px;padding:8px 12px}nav{order:3;flex-basis:100%}
 </header>
 <div id="alert" role="alert" hidden></div>
 
-<main id="stage" class="view">
-  <aside class="set">
-    <div class="row head"><label class="sr" for="setpick">Set</label><select id="setpick"></select><button id="setedit" class="soft">Edit</button></div>
-    <ol id="setlist"></ol>
-    <div id="library" hidden></div>
-    <label class="btn wide" for="files">Add a song</label>
+<main id="home" class="view">
+  <section class="sets" aria-label="Set lists">
+    <div class="row head"><h2>Set lists</h2><button id="newset" class="btn">New set list</button></div>
+    <div id="sets"></div>
+  </section>
+  <section class="plan" aria-label="Songs in this set list">
+    <div class="planhead"><label>Name<input id="setname" type="text" maxlength="60"></label><label>Date<input id="setdate" type="date"></label><button id="onstage" class="go">Open on stage</button></div>
+    <p id="setsum" class="note"></p>
+    <ol id="plan"></ol>
+    <div class="row"><button id="sendset" class="soft">Send set list to another device</button><button id="delset" class="soft">Delete set list</button></div>
+  </section>
+  <section class="add" aria-label="Songs you can add">
+    <h2>Add songs</h2>
+    <input id="find" type="text" placeholder="Find a song" aria-label="Find a song" autocomplete="off">
+    <div id="library"></div>
+    <label class="btn wide" for="files">Bring in a new song</label>
     <input id="files" class="sr" type="file" multiple accept=".zip,application/zip,audio/*,.wav,.mp3,.m4a,.aif,.aiff,.flac,.ogg">
     <label class="btn wide soft" for="splitfile">Split a finished song</label>
     <input id="splitfile" class="sr" type="file" accept="audio/*,.wav,.mp3,.m4a,.aif,.aiff,.flac,.ogg">
+  </section>
+</main>
+
+<main id="stage" class="view" hidden>
+  <aside class="set">
+    <div class="row head"><label class="sr" for="setpick">Set list</label><select id="setpick"></select></div>
+    <ol id="setlist"></ol>
+    <button id="setedit" class="soft wide">Change set list</button>
   </aside>
 
   <section class="now" aria-label="Now playing">
@@ -185,8 +221,15 @@ header{flex-wrap:wrap;gap:6px 10px;padding:8px 12px}nav{order:3;flex-basis:100%}
 
 <main id="help" class="view" hidden>
   <article>
+    <h2>Make Sunday's set list</h2>
+    <ol>
+      <li>On the Set lists page, press New set list. It takes the next free Sunday as its date, and you can change the name and date.</li>
+      <li>Tap songs under Add songs, or bring in a new one. Use the arrows to put them in order.</li>
+      <li>Press Open on stage. The songs wait in that order, and Next song moves through them.</li>
+    </ol>
     <h2>Before the service</h2>
     <ol>
+      <li>Open the right set list. The one dated today opens by itself.</li>
       <li>Connect the cable or audio interface first, then open the app.</li>
       <li>On the Sound page, choose how you're connected and press both test buttons. The low tone must come out of the main speakers and the high tone only in the band's ears.</li>
       <li>Play each song for a few seconds, so every song is checked on this device.</li>
@@ -200,21 +243,22 @@ header{flex-wrap:wrap;gap:6px 10px;padding:8px 12px}nav{order:3;flex-basis:100%}
     </div>
     <p>On the desk, take the click channel out of the main mix and send it only to the monitor mixes. Then mute it in the main mix as well.</p>
     <h2>Splitting a song that has no stems</h2>
-    <p>Press Split a finished song and choose one recording. You get four stems: vocals, drums, bass, and everything else together, such as keys and guitars. Work on the Mac in Chrome, then send the song to the iPads.</p>
+    <p>On the Set lists page, press Split a finished song and choose one recording. You get four stems: vocals, drums, bass, and everything else together, such as keys and guitars. Work on the Mac in Chrome, then send the song to the iPads.</p>
     <ul>
       <li>Start from the best copy you have. A clean desk recording splits far better than a phone in the room.</li>
       <li>Expect some bleed, like a little cymbal in the vocals. It's hardly heard under a live band, and clearly heard alone.</li>
       <li>Mute the parts your band plays live and keep the ones you're missing.</li>
       <li>The tempo is a guess from the drums. If the band sped up or slowed down, the click stays off.</li>
       <li>Split songs you have the right to use, such as your own church recordings.</li>
+      <li>The splitting model comes from Meta and is offered for personal and research use only. That may not cover a church service. Use split stems for practice and learning parts, unless you find out that a service is allowed.</li>
     </ul>
     <h2>On the Mac and the iPads</h2>
     <p>The same app runs on both. Let the Mac play the stems, because it can use an audio interface, and keep one iPad ready as the spare.</p>
     <ol>
       <li>Add the song on the Mac and finish its tempo, sections and levels there.</li>
-      <li>On the Song page, press Send song to another device. To send every song at once, press Edit above the song list.</li>
+      <li>On the Song page, press Send song to another device. To send a whole set list, press Send set list to another device on the Set lists page.</li>
       <li>AirDrop the zip file to the iPad and save it in Files.</li>
-      <li>On the iPad, open this page in Safari, press Add a song and choose the zip file. Everything arrives together, audio included.</li>
+      <li>On the iPad, open this page in Safari, press Bring in a new song and choose the zip file. Everything arrives together, audio included.</li>
     </ol>
     <p>Each device plays by itself, so changes on the Mac don't reach the iPad until you send the song again. Only one device should play through the speakers.</p>
     <p>On an iPad, Safari can forget the songs when it closes if you opened the app inside claude.ai, and it needs internet to open. Use that way for practice, and keep the zip files. When the app is on your iPad's Home Screen from its own web address, it opens without internet and keeps its songs.</p>
@@ -520,7 +564,7 @@ const DB = {
 /* ---------- state ---------- */
 const songs = new Map();
 let sets = [], cfg = { set: '', song: '', out: 'practice', swap: false, music: [0, 1], ears: [2, 2], click: .8, cue: .9, tone: 'beep', sub: false, earMusic: 0, master: 1, level: true, when: 'bar', hidden: [] };
-let tab = 'stage', editing = false, locked = false, st = { playing: false, bar: 0, beat: 0, sec: -1, pk: [] }, cueBar = 0, busy = false;
+let tab = 'home', locked = false, st = { playing: false, bar: 0, beat: 0, sec: -1, pk: [] }, cueBar = 0, busy = false;
 const cur = () => songs.get(cfg.song), set = () => sets.find(s => s.id === cfg.set) || sets[0];
 let timer = {}; const later = (k, f, ms = 350) => { clearTimeout(timer[k]); timer[k] = setTimeout(f, ms); };
 const saveSong = s => later('s' + s.id, () => songs.has(s.id) && DB.put('songs', [[s.id, s]]).catch(noRoom));
@@ -608,6 +652,7 @@ function heard(m) {
   const was = st.playing; st = m;
   if (playWhenReady && m.soon) { const f = playWhenReady; playWhenReady = null; f(); }
   if (was !== m.playing && !m.playing) wake(false);
+  if (was !== m.playing && tab === 'home') drawPlan();
   frame();
 }
 function finish(ended, how) {
@@ -658,7 +703,7 @@ async function pad(on, key) { try { await audio(); } catch (e) { return; } padKe
 /* ---------- drawing: things that change with every beat ---------- */
 const word = s => s ? s.name || 'Section' : '';
 function frame() {
-  const s = cur(); if (!s || tab === 'help') return;
+  const s = cur(); if (!s || tab === 'help' || tab === 'home') return;
   const bars = lastBar(s), i = secAt(s, st.pre != null ? st.pre : st.bar), S = s.sections, end = i + 1 < S.length ? S[i + 1].bar : bars;
   let state = 'Ready', next = S[i + 1], left = '';
   if (st.playing) {
@@ -689,27 +734,70 @@ const pct = (s, p) => Math.max(0, Math.min(100, p / Math.max(songLen(s), barPos(
 
 /* ---------- drawing: things that change when you edit ---------- */
 function draw() {
-  for (const v of ['stage', 'song', 'sound', 'help']) { $(v).hidden = v !== tab; $('tab-' + v).toggleAttribute('aria-current', v === tab); }
+  for (const v of ['home', 'stage', 'song', 'sound', 'help']) { $(v).hidden = v !== tab; $('tab-' + v).toggleAttribute('aria-current', v === tab); }
   document.body.classList.toggle('locked', locked); $('lock').textContent = locked ? 'Unlock screen' : 'Lock screen'; $('lock').classList.toggle('on', locked);
   const c = $('outchip'); c.textContent = { practice: 'Practice: click in both sides', split: `Click ${cfg.swap ? 'right' : 'left'}, music ${cfg.swap ? 'left' : 'right'}`, multi: 'Interface: click on ' + outName(cfg.ears) }[cfg.out]; c.classList.toggle('bad', cfg.out === 'practice');
-  drawSet(); if (!cur()) return;
+  if (tab === 'home') drawHome(); drawSet(); if (!cur()) return;
   if (tab === 'stage') { drawStage(); drawMixer(); } if (tab === 'song') drawSong(); if (tab === 'sound') drawSound(); frame();
 }
 function drawSet() {
-  const S = set(); $('setpick').replaceChildren(...sets.map(x => el('option', { value: x.id, textContent: x.name, selected: x === S })), el('option', { value: '+', textContent: 'New set…' }));
-  $('setedit').textContent = editing ? 'Done' : 'Edit'; $('setedit').classList.toggle('on', editing);
-  $('setlist').replaceChildren(...S.ids.map((id, i) => { const s = songs.get(id); if (!s) return ''; const mv = d => { const a = S.ids; [a[i], a[i + d]] = [a[i + d], a[i]]; saveCfg(); drawSet(); };
-    return el('li', null, el('button', { className: id === cfg.song ? 'cur' : '', onclick: () => pick(id) }, el('span', { textContent: s.title }), el('small', { textContent: editing ? '' : s.key + '  ' + s.bpm })),
-      editing && i ? el('button', { className: 'ic', textContent: '↑', ariaLabel: 'Move ' + s.title + ' up', onclick: () => mv(-1) }) : null,
-      editing ? el('button', { className: 'ic', textContent: '×', ariaLabel: 'Take ' + s.title + ' out of this set', onclick: () => { S.ids.splice(i, 1); saveCfg(); drawSet(); } }) : null); }).filter(Boolean));
-  if (!S.ids.length) $('setlist').append(el('li', { className: 'note', textContent: 'No songs in this set yet.' }));
-  if (forgetful) $('setlist').append(el('li', { className: 'note', textContent: 'Opened this way, Safari can forget your songs when it closes. Keep the zip files, or use Chrome on the Mac.' }));
-  const L = $('library'); L.hidden = !editing; if (!editing) return;
-  const rest = [...songs.values()].filter(s => !S.ids.includes(s.id)).sort((a, b) => a.title.localeCompare(b.title));
-  L.replaceChildren(el('input', { type: 'text', id: 'setname', value: S.name, ariaLabel: 'Set name', oninput: e => { S.name = e.target.value || 'Set'; saveCfg(); const o = $('setpick').selectedOptions[0]; if (o) o.textContent = S.name; } }),
-    ...rest.map(s => el('button', { className: 'soft', textContent: 'Add ' + s.title, onclick: () => { S.ids.push(s.id); saveCfg(); drawSet(); } })),
-    S.ids.length ? el('button', { className: 'soft', textContent: 'Send this set to another device', onclick: () => sendSongs(S.ids.map(i => songs.get(i)).filter(Boolean), S.name) }) : null,
-    sets.length > 1 ? el('button', { className: 'soft', textContent: 'Delete this set', onclick: () => { const i = sets.indexOf(S); sets.splice(i, 1); cfg.set = sets[0].id; saveCfg(); drawSet(); toast('Set deleted. Its songs are still here.', 'Undo', () => { sets.splice(i, 0, S); cfg.set = S.id; saveCfg(); drawSet(); }); } }) : null);
+  const S = set(); $('setpick').replaceChildren(...order().map(x => el('option', { value: x.id, textContent: x.name, selected: x === S })));
+  $('setlist').replaceChildren(...S.ids.map(id => songs.get(id)).filter(Boolean).map(s => el('li', null, el('button', { className: s.id === cfg.song ? 'cur' : '', onclick: () => pick(s.id) }, el('span', { textContent: s.title }), el('small', { textContent: s.key + '  ' + s.bpm })))));
+  if (!S.ids.length) $('setlist').append(el('li', { className: 'note', textContent: 'No songs in this set list yet.' }));
+}
+
+/* ---------- the first page: choose a set list, or make one ---------- */
+const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'], MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const iso = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'), today = () => iso(new Date());
+const dayOf = t => { const m = /^(\d{4})-(\d\d)-(\d\d)$/.exec(t || ''); if (!m) return null; const d = new Date(+m[1], m[2] - 1, +m[3]); return iso(d) === t ? d : null; };
+const plus = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n), sunday = () => { const d = new Date(); return plus(d, (7 - d.getDay()) % 7); };
+const longDate = d => `${DAYS[d.getDay()]} ${d.getDate()} ${MONTHS[d.getMonth()]}`;
+function when(x) {
+  const d = dayOf(x.date); if (!d) return 'No date'; if (x.date === today()) return 'Today'; if (x.date === iso(sunday())) return 'This Sunday';
+  return (x.date < today() ? 'Past, ' : '') + longDate(d) + (d.getFullYear() !== new Date().getFullYear() ? ' ' + d.getFullYear() : '');
+}
+/* Coming dates first, then sets without a date, then past ones, newest first. */
+function order() { const t = today(), k = x => !dayOf(x.date) ? 1 : x.date >= t ? 0 : 2; return [...sets].sort((a, b) => k(a) - k(b) || (k(a) === 1 ? 0 : k(a) ? (a.date < b.date ? 1 : -1) : a.date < b.date ? -1 : a.date > b.date ? 1 : 0)); }
+const lengthOf = list => { const m = Math.round(list.reduce((a, s) => a + (live(s).length ? songLen(s) / RATE : 0), 0) / 60); return m < 1 ? '' : m < 60 ? m + ' min' : Math.floor(m / 60) + ' h ' + m % 60 + ' min'; };
+const count = n => n === 1 ? '1 song' : n ? n + ' songs' : 'No songs yet';
+function choose(id, quiet) {
+  if (id !== cfg.set && st.playing) { toast('A song is playing. Stop it before you change set lists.'); return false; }
+  const change = id !== cfg.set; cfg.set = id; saveCfg(); const S = set(); if (S.ids.length && !st.playing && (change || !S.ids.includes(cfg.song))) pick(S.ids[0]); if (!quiet) draw(); return true;
+}
+function newSet() {
+  if (st.playing) return toast('A song is playing. Stop it before you make a set list.');
+  let d = sunday(); while (sets.some(s => s.date === iso(d))) d = plus(d, 7);
+  const s = { id: uid(), name: longDate(d), date: iso(d), ids: [] }; sets.push(s); choose(s.id); toast('New set list for ' + longDate(d) + '. Tap songs to add them.');
+}
+function openStage(id) { if (id && id !== cfg.song) { pick(id); if (cfg.song !== id) return; } tab = 'stage'; draw(); }
+function putIn(id) { const S = set(); if (!S.ids.includes(id)) S.ids.push(id); saveCfg(); if (!st.playing && !S.ids.includes(cfg.song)) pick(S.ids[0]); drawHome(); }
+function takeOut(id) {
+  const S = set(), i = S.ids.indexOf(id), s = songs.get(id); if (st.playing && id === cfg.song) return toast('That song is playing. Stop it first.');
+  S.ids.splice(i, 1); saveCfg(); if (id === cfg.song && S.ids.length) pick(S.ids[Math.min(i, S.ids.length - 1)]); drawHome();
+  toast(s.title + ' taken out of this set list.', 'Undo', () => { if (!S.ids.includes(id)) S.ids.splice(i, 0, id); saveCfg(); draw(); });
+}
+function drawCards() {
+  const S = set(); $('sets').replaceChildren(...order().map(x => { const list = x.ids.map(i => songs.get(i)).filter(Boolean), len = lengthOf(list); return el('button', { className: 'card' + (x === S ? ' cur' : ''), 'data-set': x.id, ariaPressed: String(x === S), onclick: () => choose(x.id) }, el('small', { textContent: when(x) }), el('b', { textContent: x.name }), el('span', { textContent: count(list.length) + (len ? ', ' + len : '') })); }));
+}
+function drawPlan() {
+  const S = set(), list = S.ids.map(i => songs.get(i)).filter(Boolean), len = lengthOf(list), P = $('plan');
+  S.ids = list.map(s => s.id); const mv = (i, d) => { const a = S.ids; [a[i], a[i + d]] = [a[i + d], a[i]]; saveCfg(); drawPlan(); const b = P.children[i + d].querySelectorAll('.ic')[d < 0 ? 0 : 1]; (b.disabled ? P.children[i + d].querySelector('.ic:not(:disabled)') : b).focus(); };
+  $('setsum').textContent = list.length ? count(list.length) + (len ? ', ' + len : '') + '. Tap a song to open it on stage.' : 'No songs in this set list yet. Tap songs under Add songs to put them here.';
+  P.replaceChildren(...list.map((s, i) => el('li', { className: s.id === cfg.song ? 'cur' : '' }, el('button', { className: 'name', onclick: () => openStage(s.id) }, el('i', { textContent: String(i + 1) }), el('span', null, el('b', { textContent: s.title }), el('small', { className: live(s).length ? '' : 'bad', textContent: live(s).length ? `Key of ${s.key}, ${s.bpm} bpm, ${clock(songLen(s) / RATE)}` : 'Its stems are not on this device yet' }))),
+    el('button', { className: 'ic', textContent: '↑', disabled: !i, ariaLabel: 'Move ' + s.title + ' up', onclick: () => mv(i, -1) }), el('button', { className: 'ic', textContent: '↓', disabled: i === list.length - 1, ariaLabel: 'Move ' + s.title + ' down', onclick: () => mv(i, 1) }),
+    el('button', { className: 'ic', textContent: '×', ariaLabel: 'Take ' + s.title + ' out of this set list', onclick: () => takeOut(s.id) }))));
+  $('onstage').disabled = !list.length && !st.playing; $('onstage').textContent = st.playing ? 'Back to stage' : 'Open on stage'; $('sendset').hidden = !list.length; $('delset').hidden = sets.length < 2;
+}
+function drawLibrary() {
+  const S = set(), all = [...songs.values()].sort((a, b) => a.title.localeCompare(b.title)), want = $('find').value.trim().toLowerCase(), rest = all.filter(s => !S.ids.includes(s.id)), show = rest.filter(s => s.title.toLowerCase().includes(want));
+  $('find').hidden = all.length < 8 && !want;
+  $('library').replaceChildren(...show.map(s => el('button', { ariaLabel: 'Add ' + s.title + ' to this set list', onclick: () => putIn(s.id) }, el('span', { textContent: s.title }), el('small', { textContent: s.key + '  ' + s.bpm }), el('b', { textContent: '+' }))));
+  if (!show.length) $('library').append(el('p', { className: 'note', textContent: want && rest.length ? 'No song by that name.' : 'Every song you have is in this set list.' }));
+  if (forgetful) $('library').append(el('p', { className: 'note', textContent: 'Opened this way, Safari can forget your songs and set lists when it closes. Keep the zip files, or use Chrome on the Mac.' }));
+}
+function drawHome() {
+  const S = set(); if ($('setname').value !== S.name && document.activeElement !== $('setname')) $('setname').value = S.name; $('setdate').value = S.date || '';
+  drawCards(); drawPlan(); drawLibrary();
 }
 const sectionButtons = (s, box, make) => box.replaceChildren(...s.sections.map(make));
 const kindClass = n => { const k = String(n).toLowerCase(); return 'k-' + (/pre/.test(k) ? 'pre' : /verse/.test(k) ? 'verse' : /chorus|refrain/.test(k) ? 'chorus' : /bridge|build/.test(k) ? 'bridge' : /inst|inter|solo|break/.test(k) ? 'inst' : /intro/.test(k) ? 'intro' : /outro|end/.test(k) ? 'outro' : /tag|vamp|turn/.test(k) ? 'tag' : 'x'); };
@@ -853,7 +941,7 @@ async function askSplit(files) {
   if (phone) return note('Split songs on the Mac', 'Splitting needs more memory than an iPad or iPhone gives a web page. Split the song on the Mac, then use Send song to another device.');
   if (inside) return note('Open the Mac version to split songs', 'This window is not allowed to fetch the splitter. Use the Count Four file in Chrome on your Mac, or the app\'s own web address. Both have this same button.');
   if (await DB.get('pcm', 'splitter').catch(() => null) || tool) return splitSong(f);
-  note('Get the splitter first?', 'It is a 124 MB download, once. After that it works without internet, and your songs never leave this computer. The model was made by Meta and is offered for personal and research use, so please don\'t sell what it makes.', 'Download and split', () => splitSong(f));
+  note('Get the splitter first?', 'It is a 124 MB download, once. After that it works without internet, and your songs never leave this computer. The model was made by Meta and is offered for personal and research use only. That may not cover a church service, so use the stems for practice unless you find out that it is allowed.', 'Download and split', () => splitSong(f));
 }
 async function splitSong(f, cpu) {
   const job = splitting = { off: false }, ids = {}, stop = () => { job.off = true; if (job.w) job.w.terminate(); if (job.end) job.end(new Error('stopped')); };
@@ -886,7 +974,7 @@ async function splitSong(f, cpu) {
 function note(title, text, act, fn) { const n = $('note'), shut = () => { n.hidden = true; }; n.firstElementChild.replaceChildren(el('h2', { textContent: title }), el('p', { textContent: text }), el('div', { className: 'row' }, act ? el('button', { className: 'go', textContent: act, onclick: () => { shut(); fn(); } }) : null, el('button', { className: 'soft', textContent: act ? 'Not now' : 'OK', onclick: shut }))); n.hidden = false; const b = n.querySelector('button'); if (b) b.focus(); }
 /* One zip with the audio, tempos, sections and levels of some songs, for another device. */
 const PACK = 'count-four-set-up.json';
-async function sendSongs(list, label) {
+async function sendSongs(list, label, as) {
   list = list.filter(s => !s.demo && live(s).length); if (!list.length) return toast('The practice songs are already on every device. Add a song of your own first.');
   if (st.playing) return toast('Stop the song first.');
   const parts = [], meta = []; let n = 0; const total = list.reduce((a, s) => a + live(s).length, 0);
@@ -902,7 +990,7 @@ async function sendSongs(list, label) {
       }
       meta.push({ ...s, lost: undefined, readout: undefined, stems: rows });
     }
-    const js = new TextEncoder().encode(JSON.stringify({ app: 'count-four', v: 1, songs: meta, sets: list.length > 1 ? [{ name: label, ids: list.map(s => s.id) }] : [] })); parts.push({ one: zipParts([{ name: PACK, bits: [js], size: js.length }]), name: PACK, size: js.length });
+    const js = new TextEncoder().encode(JSON.stringify({ app: 'count-four', v: 1, songs: meta, sets: as ? [{ name: as.name, date: as.date, ids: as.ids }] : [] })); parts.push({ one: zipParts([{ name: PACK, bits: [js], size: js.length }]), name: PACK, size: js.length });
     const blob = new Blob(joinZips(parts)); busyOff(); await saveFile(safeName(label) + ' for Count Four.zip', blob);
   } catch (e) { busyOff(); toast(e.message === 'too big' ? 'That is too much for one file. Send one song at a time.' : e.message === 'missing' ? 'Some audio for these songs is missing on this device.' : 'The file could not be made here.'); }
 }
@@ -912,12 +1000,12 @@ async function bringPack(text, inside) {
   for (const x of data.songs) { const s = songs.get(map[x.id]); if (!s) continue; first = first || s; if (!set().ids.includes(s.id) && !(data.sets || []).length) set().ids.push(s.id); (x.stems || []).forEach((r, i) => { const f = by.get(r.file); if (f) jobs.push([s, f, String(r.name || 'Stem').slice(0, 80)]); }); }
   for (const [i, [s, f, name]] of jobs.entries()) { busyOn(`Bringing in ${s.title}, ${name}`, i / jobs.length); await new Promise(r => setTimeout(r)); try { await addStem(s, f, name, s.stems.find(y => y.name === name && !y.done)); const row = s.stems.find(y => y.name === name && !y.done); if (row) row.done = true; } catch (e) { bad++; if (e && e.name === 'QuotaExceededError') { noRoom(e); break; } } }
   busyOff(); for (const id of Object.values(map)) { const s = songs.get(id); if (!s) continue; s.lost = false; delete s.readout; s.stems.forEach(y => delete y.done); await DB.put('songs', [[s.id, s]]).catch(noRoom); }
-  if (first) cfg.song = first.id; const S = (data.sets || [])[0], mine = S && sets.find(y => y.name === S.name); if (mine) cfg.set = mine.id; saveCfg(); cueBar = 0; loadedId = null; tab = 'stage'; if (node) load(cur()); draw(); keepFiles();
+  if (first) cfg.song = first.id; const S = (data.sets || [])[0], mine = S && (sets.find(y => y.name === S.name && y.date === S.date) || sets.find(y => y.name === S.name)); if (mine) { cfg.set = mine.id; cfg.song = mine.ids[0] || cfg.song; } saveCfg(); cueBar = 0; loadedId = null; tab = 'home'; if (node) load(cur()); draw(); keepFiles();
   toast(bad ? `${bad} stems could not be read. The rest are here.` : `${data.songs.length} ${data.songs.length === 1 ? 'song is' : 'songs are'} ready on this device.`);
 }
 async function saveFile(name, data) {
   const dl = window.claude && window.claude.use ? await window.claude.use('downloads').catch(() => null) : null;
-  if (dl) return dl.save({ filename: name, data }).then(() => toast('Saved. Open it on the other device with Add a song.'), e => toast(e && e.code === 'too_large' ? 'That is too big to save here. Send one song at a time.' : 'The file was not saved.'));
+  if (dl) return dl.save({ filename: name, data }).then(() => toast('Saved. On the other device, choose it with Bring in a new song.'), e => toast(e && e.code === 'too_large' ? 'That is too big to save here. Send one song at a time.' : 'The file was not saved.'));
   const a = el('a', { href: URL.createObjectURL(data instanceof Blob ? data : new Blob([data])), download: name }); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
 }
 async function saveSetup() {
@@ -937,7 +1025,7 @@ function readSetup(d) {
     if (mine) { Object.assign(mine, base); for (const r of rows) { const m = mine.stems.find(y => y.name === r.name); if (m) Object.assign(m, r); else if (!mine.demo) mine.stems.push({ ...r, id: uid(), ch: 1, len: 0 }); } map[x.id] = mine.id; saveSong(mine); }
     else if (!x.demo) { const s = { ...base, id: uid(), stems: rows.map(r => ({ ...r, id: uid(), ch: 1, len: 0 })), readout: 'The set-up is here. Now add this song\'s stems on this device.' }; songs.set(s.id, s); map[x.id] = s.id; saveSong(s); }
   }
-  for (const x of Array.isArray(d.sets) ? d.sets : []) { const ids = (Array.isArray(x.ids) ? x.ids : []).map(i => map[i]).filter(Boolean), name = String(x.name || 'Set').slice(0, 60), mine = sets.find(y => y.name === name); if (mine) mine.ids = ids; else sets.push({ id: uid(), name, ids }); }
+  for (const x of Array.isArray(d.sets) ? d.sets : []) { const ids = (Array.isArray(x.ids) ? x.ids : []).map(i => map[i] || (songs.has(i) && songs.get(i).demo ? i : null)).filter(Boolean), name = String(x.name || 'Set list').slice(0, 60), date = dayOf(x.date) ? x.date : undefined, mine = sets.find(y => y.name === name && (y.date || undefined) === date); if (mine) mine.ids = ids; else sets.push({ id: uid(), name, date, ids }); }
   return map;
 }
 
@@ -950,9 +1038,13 @@ function wire() {
   $('outchip').onclick = () => { if (!locked) { tab = 'sound'; draw(); } };
   $('play').onclick = toggle; $('loop').onclick = () => send({ t: 'loop', on: !st.loop }); $('hold').onclick = () => send({ t: 'hold', on: !(st.hold || st.holdReq) });
   $('fade').onclick = () => send({ t: 'fade', sec: 6 }); $('pad').onclick = () => pad(!st.pad); $('cancel').onclick = () => send({ t: 'unjump' }); $('lock').onclick = setLock;
-  $('next').onclick = () => { const n = beside(1); n ? pick(n.id) : toast('That was the last song in this set.'); };
-  $('setpick').onchange = e => { if (e.target.value === '+') { const s = { id: uid(), name: 'Set ' + (sets.length + 1), ids: [] }; sets.push(s); cfg.set = s.id; editing = true; } else cfg.set = e.target.value; saveCfg(); const S = set(); if (S.ids.length && !S.ids.includes(cfg.song) && !st.playing) pick(S.ids[0]); drawSet(); };
-  $('setedit').onclick = () => { editing = !editing; drawSet(); };
+  $('next').onclick = () => { const n = beside(1); n ? pick(n.id) : toast('That was the last song in this set list.'); };
+  $('setpick').onchange = e => { if (!choose(e.target.value)) drawSet(); };
+  $('setedit').onclick = () => { tab = 'home'; draw(); }; $('newset').onclick = newSet; $('onstage').onclick = () => openStage(); $('find').oninput = drawLibrary;
+  $('setname').oninput = e => { const S = set(); S.name = e.target.value.trim() || 'Set list'; saveCfg(); drawCards(); drawSet(); }; $('setname').onblur = e => { e.target.value = set().name; };
+  $('setdate').onchange = e => { const S = set(), old = dayOf(S.date), d = dayOf(e.target.value); if (d && old && S.name === longDate(old)) S.name = longDate(d); S.date = d ? iso(d) : undefined; saveCfg(); draw(); };
+  $('sendset').onclick = () => { const S = set(); sendSongs(S.ids.map(i => songs.get(i)).filter(Boolean), S.name, S); };
+  $('delset').onclick = () => { if (st.playing) return toast('Stop the song first.'); const S = set(), i = sets.indexOf(S); sets.splice(i, 1); choose(order()[0].id); toast(S.name + ' deleted. Its songs are still here.', 'Undo', () => { sets.splice(i, 0, S); choose(S.id); }); };
   $('files').onchange = e => { const f = [...e.target.files]; e.target.value = ''; bringIn(f); }; $('morefiles').onchange = e => { const f = [...e.target.files]; e.target.value = ''; bringIn(f, cur()); };
   $('splitfile').onchange = e => { const f = [...e.target.files]; e.target.value = ''; askSplit(f); };
   $('mark').onclick = () => { const s = cur(), late = st.beat < s.beats / 2 ? st.bar : st.bar + 1; addSection(s, late); };
@@ -966,6 +1058,7 @@ function wire() {
   addEventListener('drop', async e => { e.preventDefault(); depth = 0; document.body.classList.remove('drag'); if (locked) return; bringIn(await dropped(e.dataTransfer)); });
   addEventListener('keydown', e => {
     if (e.metaKey || e.ctrlKey || e.altKey || busy || /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName) && e.target.type !== 'range') return;
+    if (tab === 'home' && !st.playing) return; /* a pedal should not start a song while someone is planning */
     const k = e.key, s = cur(), i = st.q ? st.q.i : secAt(s, st.playing ? st.bar : cueBar); let ok = true;
     if (k === ' ' || k === 'Enter' && e.target === document.body) { if (e.repeat) return e.preventDefault(); toggle(); } else if (k === 'ArrowRight' || k === 'PageDown') jump(Math.min(s.sections.length - 1, i + 1)); else if (k === 'ArrowLeft' || k === 'PageUp') jump(st.playing ? Math.max(0, st.q ? i - 1 : i) : Math.max(0, i - 1));
     else if (/^[1-9]$/.test(k)) jump(+k - 1); else if (k === 'Escape') send({ t: 'unjump' }); else { const id = { l: 'loop', h: 'hold', f: 'fade', p: 'pad', n: 'next' }[k.toLowerCase()]; id && !e.repeat ? $(id).disabled || $(id).click() : ok = false; }
@@ -987,6 +1080,7 @@ async function boot() {
   try { for (const s of await DB.all('songs')) if (s && s.id) songs.set(s.id, s); Object.assign(cfg, await DB.get('kv', 'cfg') || {}); sets = await DB.get('kv', 'sets') || []; } catch (e) { fail = true; }
   for (const k of ['a', 'b']) { const d = demoSong(k), had = songs.get(d.id); if (!had && !cfg.hidden.includes(d.id)) songs.set(d.id, d); }
   if (!sets.length) sets = [{ id: uid(), name: 'Sunday practice', ids: [...songs.keys()] }];
+  const now = sets.find(s => s.date === today()); if (now && now.id !== cfg.set) { cfg.set = now.id; if (now.ids.length) cfg.song = now.ids[0]; }
   if (!sets.some(s => s.id === cfg.set)) cfg.set = sets[0].id; if (!songs.has(cfg.song)) cfg.song = set().ids[0] || songs.keys().next().value;
   draw(); if (!DB.db || fail) toast('This browser is not letting the page keep files. Songs you add will be gone when it closes.');
 }
