@@ -2,7 +2,10 @@
    One playhead drives every stem, the click, the voice cues and the section jumps,
    so nothing can drift apart. Positions are whole samples; jumps happen on bar lines.
    Bars count the song in the order it is played. When sections are reordered, `d` is how far
-   the recording is from the playhead: sound is always read at pos + d. */
+   the recording is from the playhead: sound is always read at pos + d.
+   A section may start between two bar lines. It then starts a bar of its own, so the bar before it
+   comes out shorter or a little longer, and the click falls on the section's first beat. Such songs
+   send each section's place in samples: `p` as played and `r` in the recording. */
 const CHUNK = 48000, AHEAD = 10, PIN = 3, TAIL = 2400;
 const mod = (a, b) => ((a % b) + b) % b;
 
@@ -32,9 +35,9 @@ class CountFour extends AudioWorkletProcessor {
       case 'song':
         this.gen = d.gen; this.halt(false); this.tail = null; this.fin = false; this.flight.clear(); this.miss = 0;
         this.stems = d.stems.map(s => ({ ...s, c: new Map(), g: s.mute ? 0 : s.gain, pk: 0, n: Math.ceil(s.len / CHUNK) }));
-        this.g = d.grid; this.loop = false; this.q = null; this.cue(d.bar || 0); break;
+        this.g = this.lay(d.grid); this.loop = false; this.q = null; this.cue(d.bar || 0); break;
       case 'grid': {
-        const old = this.g, was = this.q && this.q.i >= 0 && old.secs[this.q.i]; this.g = d.grid; this.wantKey = '';
+        const old = this.g, was = this.q && this.q.i >= 0 && old.secs[this.q.i]; this.g = this.lay(d.grid); this.wantKey = '';
         if (this.playing) this.carry(old); else this.cue(d.bar || 0);
         if (was) { const i = was.id == null ? this.q.i : this.g.secs.findIndex(s => s.id === was.id); if (i >= 0 && i < this.g.secs.length) this.q.i = i; else this.q = null; }
         break;
@@ -86,49 +89,74 @@ class CountFour extends AudioWorkletProcessor {
   }
 
   /* ---------- musical grid: h counts half-beats from bar 0 ---------- */
-  f(h) { return Math.ceil(this.g.offset + h * this.g.beat / 2 - 1e-6); }
+  /* where every section sits, in samples: P as played, R in the recording */
+  lay(g) {
+    const len = g.beat * g.beats, at = b => g.offset + b * len;
+    for (const s of g.secs) { s.P = s.p == null ? at(s.bar) : s.p; s.R = s.r == null ? s.src == null ? s.P : at(s.src) : s.r; }
+    if (g.endP == null) g.endP = at(g.end); return g;
+  }
+  /* the sample a bar line falls on */
+  line(bar) {
+    const g = this.g, len = g.beat * g.beats; if (bar >= g.end) return g.endP + (bar - g.end) * len;
+    const s = g.secs[this.secAt(bar)]; return s ? s.P + (bar - s.bar) * len : g.offset + bar * len;
+  }
+  /* a count-in and a hold keep even bars, counted from the line they belong to */
+  f(h) {
+    const B = this.B(), bar = this.pre != null ? this.pre : this.hold ? this.holdBar : Math.floor(h / B);
+    return Math.ceil(this.line(bar) + (h - bar * B) * this.g.beat / 2 - 1e-6);
+  }
+  /* a short bar has fewer beats: go straight to the next bar line instead of clicking on top of it */
+  trim() {
+    const B = this.B(); this.sk = 0; if (this.pre != null || this.hold || mod(this.h, B) === 0) return;
+    const bar = Math.floor(this.h / B), end = this.line(bar + 1), h0 = this.h; if (end - this.line(bar) > this.g.beat * this.g.beats - 2) return;
+    while (mod(this.h, B) && end - this.f(this.h) < this.g.beat * (this.h & 1 ? .3 : .45)) this.h++;
+    this.sk = this.h - h0;
+  }
   B() { return this.g.beats * 2; }
-  curBar() { return Math.floor((this.h - (this.playing ? 1 : 0)) / this.B()); }
+  curBar() { return Math.floor((this.h - (this.playing ? 1 + (this.sk || 0) : 0)) / this.B()); }
   secAt(bar) { let r = -1; const s = this.g.secs; for (let i = 0; i < s.length; i++) if (s[i].bar <= bar) r = i; return r; }
   secEnd(i) { return i + 1 < this.g.secs.length ? this.g.secs[i + 1].bar : this.g.end; }
 
   /* samples between a bar as played and the same bar in the recording */
-  away(bar) { const s = this.g.secs[this.secAt(bar)]; return !s || s.src == null || s.src === s.bar ? 0 : this.f(s.src * this.B()) - this.f(s.bar * this.B()); }
+  away(bar) { const s = this.g.secs[this.secAt(bar)]; return s ? Math.ceil(s.R - 1e-6) - Math.ceil(s.P - 1e-6) : 0; }
   /* the song was edited while it plays: stay on the same moment of the recording, wherever that now sits */
   carry(old) {
-    const S = this.g.secs, off = b => { const s = old.secs.filter(x => x.bar <= b).pop(); return s || null; };
-    const find = (sb, id) => { const fits = S.map((s, i) => i).filter(i => { const a = S[i].src == null ? S[i].bar : S[i].src; return sb >= a && sb < a + this.secEnd(i) - S[i].bar; }), i = fits.find(i => id != null && S[i].id === id); const k = i != null ? i : fits.find(i => !S[i].cut); return k == null ? null : S[k].bar + sb - (S[k].src == null ? S[k].bar : S[k].src); };
-    const src = b => { const s = off(b); return s && s.src != null ? s.src + b - s.bar : b; }, id = b => { const s = off(b); return s ? s.id : null; };
+    const S = this.g.secs, g = this.g, B = this.B(), len = g.beat * g.beats, olen = old.beat * old.beats, was = b => old.secs.filter(x => x.bar <= b).pop();
+    const start = i => S[i].R, size = i => (i + 1 < S.length ? S[i + 1].P : g.endP) - S[i].P;
+    /* the bar that holds this sample of the recording, best in the section with this id */
+    const find = (p, id) => { const fits = S.map((s, i) => i).filter(i => p >= start(i) - 1.5 && p < start(i) + size(i) - 1.5), same = fits.find(i => id != null && S[i].id === id), k = same != null ? same : fits.find(i => !S[i].cut); return k == null ? null : S[k].bar + Math.min(Math.max(0, this.secEnd(k) - S[k].bar - 1), Math.max(0, Math.floor((p - start(k) + 1.5) / len))); };
+    const id = b => { const s = was(b); return s ? s.id : null; }, oline = b => { const s = was(b); return b >= old.end ? old.endP + (b - old.end) * olen : s ? s.P + (b - s.bar) * olen : old.offset + b * olen; };
+    this.sk = 0;
     if (this.pre != null) {
-      const left = (old.offset + this.pre * old.beats * old.beat - this.pos) / old.beat, to = find(src(this.pre), id(this.pre));
-      this.pre = this.onward(to == null ? Math.max(0, Math.min(this.pre, this.g.end - 1)) : to); this.d = this.away(this.pre); this.pos = Math.round(this.f(this.pre * this.B()) - left * this.g.beat);
-    } else {
-      const vb = Math.floor((this.pos - old.offset) / (old.beat * old.beats) + 1e-6), sp = this.pos + this.d, sb = Math.floor((sp - this.g.offset) / (this.g.beat * this.g.beats) + 1e-6), to = find(sb, id(vb));
-      if (to != null) { const n = this.away(to); this.pos = sp - n; this.d = n; if (this.hold) this.holdBar += to - vb; }
-      else if (this.g.mapped) { this.setTail(); this.inG = 0; const nb = Math.min(vb, this.g.end - 1); this.d = this.away(nb); this.pos = this.f(nb * this.B()) + Math.round(mod(this.pos - old.offset, old.beat * old.beats)); }
-      else { this.pos = sp; this.d = 0; }
+      const left = (oline(this.pre) - this.pos) / old.beat, o = was(this.pre), to = o ? find(o.R + Math.round((this.pre - o.bar) * len), o.id) : null;
+      this.pre = this.onward(to == null ? Math.max(0, Math.min(this.pre, g.end - 1)) : to); this.d = this.away(this.pre); this.pos = Math.round(this.line(this.pre) - left * g.beat);
+      this.h = this.pre * B + Math.ceil((this.pos - this.line(this.pre)) / (g.beat / 2) - 1e-6); return;
     }
-    this.h = Math.ceil((this.pos - this.g.offset) / (this.g.beat / 2) - 1e-6);
+    let vb = 0; while (vb < old.end && oline(vb + 1) <= this.pos + 1) vb++; const sp = this.pos + this.d, to = find(sp, id(vb)); let bar = to;
+    if (to != null) { const n = this.away(to); this.pos = sp - n; this.d = n; if (this.hold) this.holdBar = to; }
+    else if (g.mapped) { this.setTail(); this.inG = 0; bar = Math.min(vb, g.end - 1); this.d = this.away(bar); this.pos = Math.round(this.line(bar) + Math.max(0, this.pos - oline(vb))); if (this.hold) this.holdBar = bar; }
+    else { this.pos = sp; this.d = 0; bar = 0; while (bar < g.end && this.line(bar + 1) <= sp + 1) bar++; }
+    this.h = Math.min((bar + 1) * B, bar * B + Math.max(0, Math.ceil((this.pos - this.line(bar)) / (g.beat / 2) - 1e-6))); const h = this.h; this.trim(); if (this.h === h) this.sk = 0;
   }
 
   /* the first bar at or after this line that is still in the song: sections cut out are stepped over */
   onward(bar) { const s = this.g.secs; for (let i = 0; i < s.length; i++) if (s[i].cut && s[i].bar === bar) bar = this.secEnd(i); return bar; }
 
-  cue(bar) { this.soon = false; /* until stream() has looked at the new place */ bar = this.onward(bar); this.h = bar * this.B(); this.pos = this.f(this.h); this.d = this.away(bar); this.pre = null; }
+  cue(bar) { this.soon = false; /* until stream() has looked at the new place */ this.pre = null; this.hold = false; this.sk = 0; bar = this.onward(bar); this.h = bar * this.B(); this.pos = this.f(this.h); this.d = this.away(bar); }
   start(bar, count) {
     bar = this.onward(bar);
     if (this.playing) this.setTail();
     else for (const s of this.stems) s.g = s.mute ? 0 : s.gain * (s.role === 'music' ? this.m.songGain : 1);
-    this.playing = true; this.hold = this.holdReq = false; this.fading = false; this.q = null;
+    this.playing = true; this.hold = this.holdReq = false; this.fading = false; this.q = null; this.sk = 0; this.pre = count ? bar : null;
     this.h = (bar - count) * this.B(); this.pos = this.f(this.h); this.d = this.away(bar);
-    this.pre = count ? bar : null; this.preN = count;
+    this.preN = count;
     this.mg = this.mgT = 1; this.inG = 0; this.miss = 0; this.fresh = !count; this.endReq = this.fin = false; this.onBar();
   }
   /* another section was chosen during the count: finish the same count and start there */
   aim(bar) { bar = this.onward(bar); const left = this.pre * this.B() - this.h, into = this.f(this.h) - this.pos; this.pre = bar; this.d = this.away(bar); this.h = bar * this.B() - left; this.pos = this.f(this.h) - into; }
   /* go to a section this instant: its first beat falls here, and the click and the voice carry on from there */
   land(i) {
-    const bar = this.onward(this.g.secs[i].bar); this.setTail(); this.q = null; this.hold = this.holdReq = this.loop = this.endReq = this.fading = false; this.mg = this.mgT = 1; this.inG = 0;
+    const bar = this.onward(this.g.secs[i].bar); this.setTail(); this.q = null; this.hold = this.holdReq = this.loop = this.endReq = this.fading = false; this.mg = this.mgT = 1; this.inG = 0; this.sk = 0;
     this.h = bar * this.B(); this.pos = this.f(this.h); this.d = this.away(bar); this.fresh = true; this.name = this.g.secs[i].word || '';
   }
   halt(fade) {
@@ -150,7 +178,7 @@ class CountFour extends AudioWorkletProcessor {
       if (moved) { if (!this.tailDone) this.setTail(); this.inG = 0; if (nb !== bar) { h = nb * B; this.pos = this.f(h); } this.d = d; }
       this.tailDone = false;
     }
-    this.onBeat(h, B); this.h = h + 1;
+    this.onBeat(h, B); this.h = h + 1; this.trim();
     if (this.name) { if (this.m.cueOn && this.coming(Math.floor(h / B)) == null) this.say(this.name); this.name = ''; this.post(); } // nobody heard it announced
   }
   barline(bar) {
@@ -171,7 +199,7 @@ class CountFour extends AudioWorkletProcessor {
         back(); this.loop = false; return to;
       }
     }
-    if (this.holdReq) { this.holdReq = false; this.hold = true; this.holdBar = this.onward(bar); this.mgT = 0; this.mgS = 1 / this.g.beat; return bar; }
+    if (this.holdReq) { this.holdReq = false; this.hold = true; this.holdBar = this.onward(bar); this.mgT = 0; this.mgS = 1 / this.g.beat; return this.holdBar; }
     if (this.hold) return this.holdBar;
     if (this.loop) { const s = this.secAt(bar - 1); if (s >= 0 && bar === this.secEnd(s)) return this.g.secs[s].bar; }
     bar = this.onward(bar);
@@ -206,10 +234,15 @@ class CountFour extends AudioWorkletProcessor {
       if (left === 1) this.say(b + 1); else if (left === 2 && n === 4 && !(b & 1)) this.say(b / 2 + 1);
       return;
     }
-    const w = this.coming(bar); if (w == null) return;
-    if (b === 0) { if (w) this.say(w); }
-    else if (b >= (n >= 6 ? n - 3 : 2)) this.say(b + 1);
+    const G = this.g, left = b0 => this.hold ? n - b : Math.max(1, Math.round((this.line(b0 + 1) - this.f(h)) / G.beat)); // beats to the next bar line, this one included
+    const w = this.coming(bar), plain = !this.q && !this.loop && !this.hold && !this.holdReq && !this.endReq;
+    if (w == null) { // a very short bar comes next: call the section now, while there is time for it
+      if (b === 0 && plain && this.brief(bar + 1)) { const x = this.coming(bar + 1); if (x) this.say(x); } return;
+    }
+    if (b === 0 && !(plain && bar > 0 && this.brief(bar))) { if (w) this.say(w); }
+    else { const c = n - left(bar) + 1; if (c >= (n >= 6 ? n - 2 : 3) && c <= n) this.say(c); }
   }
+  brief(bar) { return this.line(bar + 1) - this.line(bar) < this.g.beat * Math.min(2.5, this.g.beats - .5); }
   /* the thinner patterns: only the first beat, or every other one */
   kept(b, n) { return b === 0 || this.m.only === 2 && (n === 6 ? b === 3 : n === 4 && b === 2); }
   clickNow(b, n, odd, pre) {
@@ -353,12 +386,12 @@ class CountFour extends AudioWorkletProcessor {
 
   /* ---------- keep the next seconds, and the start of every section, in memory ---------- */
   stream() {
-    const base = Math.max(0, Math.floor((this.pre != null ? this.f(this.pre * this.B()) + this.d : this.pos + this.d) / CHUNK));
+    const base = Math.max(0, Math.floor((this.pre != null ? Math.ceil(this.line(this.pre) - 1e-6) + this.d : this.pos + this.d) / CHUNK));
     const key = this.gen + ':' + base + (this.hold ? ':' + this.holdBar : '');
     if (key !== this.wantKey) {
       const w = []; for (let i = 0; i <= AHEAD; i++) w.push(base + i);
-      for (const s of this.g.secs) { const c = Math.max(0, Math.floor(this.f((s.src == null ? s.bar : s.src) * this.B()) / CHUNK)); for (let i = 0; i < PIN; i++) w.push(c + i); }
-      if (this.hold) { const c = Math.max(0, Math.floor((this.f(this.holdBar * this.B()) + this.away(this.holdBar)) / CHUNK)); w.push(c, c + 1); } // where the band comes back in
+      for (const s of this.g.secs) { const c = Math.max(0, Math.floor(Math.ceil(s.R - 1e-6) / CHUNK)); for (let i = 0; i < PIN; i++) w.push(c + i); }
+      if (this.hold) { const c = Math.max(0, Math.floor((Math.ceil(this.line(this.holdBar) - 1e-6) + this.away(this.holdBar)) / CHUNK)); w.push(c, c + 1); } // where the band comes back in
       this.want = [...new Set(w)]; this.wantKey = key;
       const keep = new Set(this.want); keep.add(base - 1); if (this.tail) keep.add(Math.floor(this.tail.p / CHUNK));
       for (const s of this.stems) for (const i of s.c.keys()) if (!keep.has(i)) s.c.delete(i);
@@ -375,7 +408,7 @@ class CountFour extends AudioWorkletProcessor {
     this.soon = this.stems.every(S => [0, 1].every(d => base + d >= S.n || S.c.has(base + d)));
   }
   post() {
-    const n = this.g.beats, half = this.playing && !this.fresh ? this.h - 1 : this.h, bar = Math.floor(half / this.B());
+    const n = this.g.beats, half = this.playing && !this.fresh ? this.h - 1 - (this.sk || 0) : this.h, bar = Math.floor(half / this.B());
     this.port.postMessage({
       t: 'st', gen: this.gen, playing: this.playing, pos: this.pos, bar, beat: Math.floor(mod(half, this.B()) / 2), sec: this.secAt(this.pre != null ? this.pre : bar),
       pre: this.pre, q: this.q, loop: this.loop, hold: this.hold, holdReq: this.holdReq, end: this.endReq, fin: this.fin, bd: this.bd, mixq: !!this.mixQ, mixn: this.mixN, fading: this.fading, miss: this.miss, pad: this.pads.some(p => p.t > 0),
