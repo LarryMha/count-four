@@ -66,10 +66,14 @@ input[type=range]::-moz-range-thumb{width:26px;height:26px;border:0;border-radiu
 .tune,.now{background:var(--pan);border-radius:14px;padding:12px 14px}.tune{display:grid;gap:10px;grid-template-rows:auto minmax(0,1fr)}#strip{display:grid}
 .songline{display:flex;align-items:flex-start;gap:8px 14px}.songline>div:first-child{flex:1}h1{font-size:27px;line-height:1.05;font-weight:700}#facts{color:var(--mut)}.tools{gap:6px;flex-wrap:nowrap}.tools button{font-size:15px;min-height:40px;padding:6px 12px}
 .time{display:grid;justify-items:end;line-height:1;font-variant-numeric:tabular-nums;color:var(--mut);min-width:62px}.time b{font-size:30px;color:var(--ink);font-weight:700}.time span{margin-top:4px;font-size:15px}
-#line{position:relative;min-height:var(--h,170px);border-radius:10px;overflow:hidden;background:var(--dark)}
-#blocks button{position:absolute;top:0;bottom:0;min-height:0;border-radius:0;padding:7px 6px;align-items:flex-start;justify-content:flex-start;font-size:14px;font-weight:600;line-height:1.1;text-align:left;overflow:hidden;color:var(--mut);background:none;border-top:4px solid var(--k);white-space:nowrap}
+#line{--r:26px;touch-action:pan-y;position:relative;min-height:calc(var(--h,170px) + var(--r));border-radius:10px;overflow:hidden;background:var(--dark)}
+#blocks button{position:absolute;top:0;bottom:var(--r);min-height:0;border-radius:0;padding:7px 6px;align-items:flex-start;justify-content:flex-start;font-size:14px;font-weight:600;line-height:1.1;text-align:left;overflow:hidden;color:var(--mut);background:none;border-top:4px solid var(--k);white-space:nowrap}
 #blocks button:nth-child(even){background:rgba(255,255,255,.045)}#blocks button.at{color:var(--ink);background:rgba(240,200,105,.17)}#blocks button.q{color:var(--ink);box-shadow:inset 0 0 0 3px var(--sand)}
-#wave{position:absolute;inset:28px 0 0 0;width:100%;height:calc(100% - 28px);z-index:1;pointer-events:none}
+#wave{position:absolute;inset:28px 0 auto 0;width:100%;height:calc(100% - 28px - var(--r));z-index:1;pointer-events:none}
+body.zoomed #line{touch-action:auto}
+#ruler{position:absolute;left:0;bottom:0;width:100%;height:var(--r);pointer-events:none;background:#101418;border-top:1px solid var(--ln)}
+#aim{position:absolute;z-index:4;top:0;bottom:0;width:1px;background:var(--sand);pointer-events:none}
+#headt,#aimt{position:absolute;z-index:5;bottom:2px;height:22px;line-height:22px;padding:0 6px;border-radius:6px;font-size:14px;font-weight:700;text-align:center;white-space:nowrap;font-variant-numeric:tabular-nums;pointer-events:none}#headt{width:62px;padding:0;background:#fff;color:#14181c}#aimt{background:var(--sand);color:var(--sandk)}#aim[hidden],#aimt[hidden]{display:none}
 #head{position:absolute;z-index:2;top:0;bottom:0;width:3px;margin-left:-1px;background:#fff;pointer-events:none}
 .now{display:grid;align-content:space-between;gap:8px}.now .top{display:flex;justify-content:space-between;align-items:center;color:var(--mut);font-size:16px;height:32px}
 .cur{overflow:hidden}.cur strong{display:block;font-size:clamp(56px,6.2vw,92px);line-height:1.06;font-weight:800;font-stretch:68%;white-space:nowrap;width:max-content}
@@ -93,9 +97,9 @@ body.placing .mix,body.ordering .mix{display:none}
 .transport button{flex-direction:column;align-items:flex-start;justify-content:space-between;gap:4px;min-height:74px;padding:9px 12px;font-size:18px;font-weight:700;text-align:left}.transport button::after{content:attr(data-sub);font-size:14px;font-weight:500;line-height:1.15;opacity:.78}.transport .go{font-size:24px}#next{background:var(--sand);color:var(--sandk)}@media(hover:hover){#next:hover{background:#f7d888}}#drop{touch-action:none;-webkit-touch-callout:none}
 body[data-tab=stage] #toast{bottom:auto;top:max(68px,env(safe-area-inset-top,0px))}
 @media(max-width:1240px){.transport button{font-size:16px;padding:8px 10px}.transport .go{font-size:22px}#stage{grid-template-columns:minmax(0,1fr) minmax(300px,340px)}}
-@media(min-width:901px) and (max-height:830px){#stage{gap:9px;padding-top:9px}.tune,.now{padding:9px 12px}.tune{gap:7px}.now{gap:5px}#line{min-height:calc(var(--h)*.62)}h1{font-size:24px}.cur strong{font-size:clamp(52px,5.4vw,72px)}.seg button{min-height:36px}.ch{grid-template-rows:minmax(74px,1fr) auto auto;padding:6px;gap:4px}#jumps button{min-height:52px;gap:2px;padding-top:5px;padding-bottom:5px}.transport button{min-height:66px;padding:7px 10px}.set button,.set select,.setrow>button{min-height:40px;height:40px}}
-@media(min-width:901px) and (max-height:725px){#line{min-height:calc(var(--h)*.5)}#jumps button{min-height:42px;padding-block:3px}.ch{grid-template-rows:minmax(60px,1fr) auto auto}.padb{gap:3px;padding:4px 0}.transport button{min-height:52px;justify-content:center}.transport button::after{display:none}}
-@media(max-width:900px){#setedit{display:none}#stage{grid-template-columns:minmax(0,1fr);grid-template-rows:none}.now{order:-1;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px 20px}.now .top{grid-column:1}.now .cur{grid-column:1}.now #beats{grid-column:1/-1;order:5}.now .nxt{grid-column:2;grid-row:1}.now .lands{grid-column:2;grid-row:2}.mix{grid-template-columns:repeat(4,minmax(0,1fr))}.ch{grid-template-rows:minmax(68px,1fr) auto auto}.setrow{order:-2}.vol #allvol{width:90px}#line{min-height:calc(var(--h)*.85)}.transport{grid-template-columns:1.25fr repeat(6,1fr) 1.25fr}.transport button{min-height:62px;font-size:15px;padding:8px;justify-content:center;align-items:center;text-align:center}.transport .go{font-size:20px}.transport button::after{display:none}}
+@media(min-width:901px) and (max-height:830px){#stage{gap:9px;padding-top:9px}.tune,.now{padding:9px 12px}.tune{gap:7px}.now{gap:5px}#line{min-height:calc(var(--h)*.62 + var(--r))}h1{font-size:24px}.cur strong{font-size:clamp(52px,5.4vw,72px)}.seg button{min-height:36px}.ch{grid-template-rows:minmax(74px,1fr) auto auto;padding:6px;gap:4px}#jumps button{min-height:52px;gap:2px;padding-top:5px;padding-bottom:5px}.transport button{min-height:66px;padding:7px 10px}.set button,.set select,.setrow>button{min-height:40px;height:40px}}
+@media(min-width:901px) and (max-height:725px){#line{min-height:calc(var(--h)*.5 + var(--r))}#jumps button{min-height:42px;padding-block:3px}.ch{grid-template-rows:minmax(60px,1fr) auto auto}.padb{gap:3px;padding:4px 0}.transport button{min-height:52px;justify-content:center}.transport button::after{display:none}}
+@media(max-width:900px){#setedit{display:none}#stage{grid-template-columns:minmax(0,1fr);grid-template-rows:none}.now{order:-1;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px 20px}.now .top{grid-column:1}.now .cur{grid-column:1}.now #beats{grid-column:1/-1;order:5}.now .nxt{grid-column:2;grid-row:1}.now .lands{grid-column:2;grid-row:2}.mix{grid-template-columns:repeat(4,minmax(0,1fr))}.ch{grid-template-rows:minmax(68px,1fr) auto auto}.setrow{order:-2}.vol #allvol{width:90px}#line{min-height:calc(var(--h)*.85 + var(--r))}.transport{grid-template-columns:1.25fr repeat(6,1fr) 1.25fr}.transport button{min-height:62px;font-size:15px;padding:8px;justify-content:center;align-items:center;text-align:center}.transport .go{font-size:20px}.transport button::after{display:none}}
 .cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;max-width:1100px;margin:auto}
 .cols>section{display:grid;gap:12px;align-content:start}.full{grid-column:1/-1}.cols .foot{display:flex}
 .form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
@@ -114,11 +118,11 @@ body[data-tab=stage] #toast{bottom:auto;top:max(68px,env(safe-area-inset-top,0px
 .ocard.at{border-color:#fff}.ocard.pick{box-shadow:0 0 0 3px var(--bg),0 0 0 6px #fff}.lift{z-index:5!important;opacity:.85!important;cursor:grabbing;pointer-events:none}.ocard.dropa::before,.ocard.dropb::after{content:'';position:absolute;top:-4px;bottom:-4px;width:5px;border-radius:3px;background:#fff}.ocard.dropa::before{left:-11px}.ocard.dropb::after{right:-11px}
 body.ordering #blocks button{color:var(--ink);cursor:grab;touch-action:none;background:color-mix(in srgb,var(--k) 30%,var(--dark))}body.ordering #blocks button.cut{opacity:.18}#blocks .dropa{box-shadow:inset 6px 0 0 #fff}#blocks .dropb{box-shadow:inset -6px 0 0 #fff}
 #strip{border-radius:12px;overflow:hidden}body.placing #strip{overflow-x:auto;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
-#grips{position:absolute;inset:0;z-index:3;pointer-events:none}.grip{position:absolute;top:0;min-height:0;height:100%;min-width:44px;width:max-content;margin-left:-10px;padding:0 0 0 8px;border:0;border-radius:0;background:none;pointer-events:auto;cursor:ew-resize;touch-action:none;display:flex;align-items:flex-start;justify-content:flex-start;gap:0;text-align:left;user-select:none;-webkit-user-select:none;clip-path:polygon(0 0,100% 0,100% 48px,28px 48px,28px 100%,0 100%)}
+#grips{position:absolute;inset:0 0 var(--r) 0;z-index:3;pointer-events:none}.grip{position:absolute;top:0;min-height:0;height:100%;min-width:44px;width:max-content;margin-left:-10px;padding:0 0 0 8px;border:0;border-radius:0;background:none;pointer-events:auto;cursor:ew-resize;touch-action:none;display:flex;align-items:flex-start;justify-content:flex-start;gap:0;text-align:left;user-select:none;-webkit-user-select:none;clip-path:polygon(0 0,100% 0,100% 48px,28px 48px,28px 100%,0 100%)}
 .grip::before{content:'';position:absolute;left:8px;top:0;bottom:0;width:4px;background:#fff}.grip span{display:block;min-width:0;box-sizing:border-box;height:46px;line-height:42px;padding:0 6px 0 4px;border:2px solid #fff;border-left-width:4px;border-radius:0 12px 12px 0;color:#08201f;font-weight:700;font-size:15px;white-space:pre;overflow:hidden;text-overflow:clip}
 .grip span::before{content:'';display:inline-block;vertical-align:middle;width:12px;height:24px;margin-right:4px;background:radial-gradient(circle,#08201f 1.7px,transparent 2.2px) 0 0/6px 8px}
 .grip.pick,.grip.drag{z-index:2}.grip.pick span{box-shadow:inset 0 0 0 2px #08201f}.grip.drag{max-width:none!important}.grip.drag span{background:#fff!important}
-body.placing #line{min-height:calc(var(--h) + 24px);cursor:pointer}body.placing #wave{top:50px;height:calc(100% - 50px)}body.placing #blocks button{font-size:0}#dragbar{justify-content:space-between;margin-top:10px}#dragbar .row{margin:0}#dragbar button{min-height:48px}.zoom button{min-width:52px;font-size:22px}
+body.placing #line{min-height:calc(var(--h) + 24px + var(--r));cursor:pointer}body.placing #wave{top:50px;height:calc(100% - 50px - var(--r))}body.placing #blocks button{font-size:0}#dragbar{justify-content:space-between;margin-top:10px}#dragbar .row{margin:0}#dragbar button{min-height:48px}.zoom button{min-width:52px;font-size:22px}
 .srow{gap:6px;margin-bottom:6px;align-items:center}
 .srow button{padding:0}.srow .cutb{font-size:15px}.srow.cut input{opacity:.5;text-decoration:line-through}#blocks button.cut{opacity:.18;text-decoration:line-through}
 .saves{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.saves>div{display:grid;gap:8px;align-content:start}
@@ -205,7 +209,7 @@ body.pairing .mp,#midibar .mp{outline:2px dashed #93a0ac;outline-offset:-2px;cur
     <div class="songline"><div><h1 id="title"></h1><p id="facts"></p></div>
       <div class="row tools"><button id="editsec" class="soft">Edit sections</button><button id="ordbtn" class="soft" hidden>Change order</button></div>
       <p class="time"><b id="tpos">0:00</b><span id="tlen"></span></p></div>
-    <div id="strip"><div id="line"><canvas id="wave" aria-hidden="true"></canvas><div id="blocks"></div><i id="head"></i><div id="grips"></div></div></div>
+    <div id="strip"><div id="line"><canvas id="wave" aria-hidden="true"></canvas><div id="blocks"></div><div id="grips"></div><canvas id="ruler" aria-hidden="true"></canvas><i id="head"></i><i id="aim" hidden></i><b id="headt"></b><b id="aimt" hidden></b></div></div>
     <div id="dragbar" class="row" hidden><div id="picked" class="row"></div><div class="row zoom"><span>Zoom</span><button id="zout" aria-label="Zoom out">−</button><button id="zin" aria-label="Zoom in">+</button></div></div>
   </section>
 
@@ -297,12 +301,13 @@ body.pairing .mp,#midibar .mp{outline:2px dashed #93a0ac;outline-offset:-2px;cur
     <ol>
       <li>On the Stage page, press Edit sections, then Play.</li>
       <li>Tap Verse, Chorus, Bridge or another name just as that part starts. It lands on the nearest bar.</li>
-      <li>To go straight to a spot, tap the song line. To move a section, drag its name tag left or right. Zoom in with + for a long song, or tap the tag and use the Earlier and Later buttons to move it one bar at a time.</li>
+      <li>To go straight to a spot, tap the song line. The time under your mouse shows at the bottom, so you can read off where a part starts. With Exact time chosen below, the section starts right where you tap. To move a section, drag its name tag left or right. Zoom in with + for a long song, or tap the tag and use the Earlier and Later buttons to move it one bar at a time.</li>
       <li>Tap a name where a section already starts to rename it. Press Done when you're finished.</li>
     </ol>
     <p>Set the tempo first if the click is off, because sections follow the bars.</p>
     <h2>Set a section's start time</h2>
     <p>On the Song page, type where the section starts in the recording, like 1:33 or 1:33.5, or use the minus and plus buttons. The play button beside it plays from that spot at once, so you can listen and move it again.</p>
+    <p>You can read the time off the Stage page. The ruler under the waveform shows the recording's time, with one label for the spot under your mouse and one that runs with the song. On an iPad, slide a finger along the waveform. Type the same time on the Song page and the section starts there.</p>
     <p>Times go to bar lines unless you choose otherwise, which keeps the click even. Choose Beats when a song has a short bar. Choose Exact time when the recording drifts away from the click, or when a part starts between two beats. The click then starts a new bar right where that section starts.</p>
     <h2>Play the sections in another order</h2>
     <p>On the Song page, drag a section up or down by its number. Repeat plays it again after itself. With the keyboard, tab to the number and use the up and down arrows.</p>
@@ -988,6 +993,28 @@ const playLen = s => songLen(s) - s.sections.reduce((a, x, i) => a + (x.cut ? s.
 const clock = sec => { sec = Math.max(0, Math.round(sec)); return Math.floor(sec / 60) + ':' + String(sec % 60).padStart(2, '0'); };
 /* a section's start to the hundredth of a second, and what people type for one: 1:33, 1:33.5, 93 */
 const fine = sec => { const c = Math.max(0, Math.round(sec * 100)), m = Math.floor(c / 6000), r = c % 6000; return m + ':' + String(Math.floor(r / 100)).padStart(2, '0') + (r % 100 ? '.' + String(r % 100).padStart(2, '0').replace(/0$/, '') : ''); };
+/* the same, with a fixed number of decimals, so that a running time does not jitter */
+const stamp = (sec, d = 1) => { const u = 10 ** d, c = Math.max(0, Math.floor(sec * u + 1e-6)), m = Math.floor(c / u / 60), r = c - m * 60 * u; return m + ':' + (r / u).toFixed(d).padStart(d ? 3 + d : 2, '0'); };
+/* The picture of a song runs in the order it plays. Its times are always the recording's, the ones typed for a section. */
+const reorderedSong = s => !!s.flat && !s.whole;
+function recAt(s, pos) {
+  if (!reorderedSong(s)) return Math.max(0, pos); let x = s.sections[0]; for (const y of s.sections) if (y.p <= pos + .5) x = y;
+  return Math.max(0, s.offset * RATE + x.src * barFrames(s) + pos - x.p);
+}
+/* the marks of a ruler px wide: [place, label or ''], finer as there is more room */
+function rulerMarks(s, px, all) {
+  const STEP = [[.1, 2], [.2, 2], [.5, 5], [1, 5], [2, 4], [5, 5], [10, 5], [15, 3], [30, 6], [60, 6], [120, 4], [300, 5], [600, 5]], pps = px * RATE / all, [big, div] = STEP.find(x => x[0] * pps >= 76) || STEP[STEP.length - 1], one = big / div, out = [];
+  const segs = reorderedSong(s) ? s.sections.map(x => [x.p, x.p + x.len]) : [[0, all]]; let free = 0;
+  for (const [a, b] of segs) {
+    const r = recAt(s, a) / RATE, x0 = a / all * px, x1 = b / all * px; let named = false;
+    for (let k = Math.ceil(r / one - 1e-6); ; k++) {
+      const x = x0 + (k * one - r) * pps; if (x > x1 - .5) break; const text = k % div ? '' : stamp(k * one, big < 1 ? 1 : 0), fits = text && x >= free && x + 48 <= x1;
+      if (fits) { free = x + 52; named = true; } out.push([x, fits ? text : '', !(k % div)]);
+    }
+    if (!named && x1 - x0 >= 52 && x0 >= free) { out.push([x0, stamp(r, 1), true]); free = x0 + 52; }
+  }
+  return out;
+}
 function readTime(t) { const m = String(t).trim().toLowerCase().replace(',', '.').match(/^(?:(\d{1,3})\s*(?::|m(?:in)?|\s)\s*)?(\d{1,4}(?:\.\d*)?)\s*(?:s|sec)?$/); if (!m || m[1] != null && +m[2] >= 60) return null; return (+m[1] || 0) * 60 + +m[2]; }
 
 /* ---------- zip files: read the ones shops send, write one that carries a song to another device ---------- */
@@ -1456,7 +1483,7 @@ async function toggle() {
 }
 async function play(bar, atOnce) {
   const s = cur(); if (!s) return; if (!live(s).length) return toast('Add stems to this song first.');
-  if (bar != null) cueBar = bar;
+  if (bar != null) cueBar = bar; spot = null;
   $('play').classList.add('wait');
   try {
     await audio(); await load(s); await decoded; if (cur() !== s || loadedId !== s.id) { $('play').classList.remove('wait'); return; } wake(true);
@@ -1493,7 +1520,7 @@ function playedBar(v, raw, of) {
 const recordedBar = (v, b) => { const x = v.flat && v.sections[secAt(v, b)]; return x ? x.src + b - x.bar : b; };
 /* placing works on the song as it was recorded, so the playhead moves to the same moment there */
 function setPlacing(on) {
-  if (on) setOrdering(false); if (on === placing) return; const s = cur(), A = inOrder(s), Z = asRecorded(s), v = on ? A : Z, w = on ? Z : A, here = st.playing ? st.bar : cueBar, to = playedBar(w, recordedBar(v, here)); placing = on;
+  spot = null; if (on) setOrdering(false); if (on === placing) return; const s = cur(), A = inOrder(s), Z = asRecorded(s), v = on ? A : Z, w = on ? Z : A, here = st.playing ? st.bar : cueBar, to = playedBar(w, recordedBar(v, here)); placing = on;
   if (A.flat || Z.flat) { cueBar = to == null ? 0 : to; if (loadedId === s.id) send({ t: 'grid', grid: grid(s), bar: cueBar }); if (!st.playing) { st.bar = cueBar; st.pos = barPos(w, cueBar); } }
 }
 
@@ -1536,7 +1563,7 @@ function drawOrder() {
 function dragPlay(e, box) {
   const n = e.target.closest('[data-k]'); if (!n || !box.contains(n) || e.button) return; const all = [...box.children].filter(x => x.dataset.k && !x.classList.contains('cut')), R = all.map(x => x.getBoundingClientRect()), me = all.indexOf(n), x0 = e.clientX, y0 = e.clientY; if (me < 0) return; let on = false, to = null, after = false;
   const move = v => {
-    const x = v.clientX, y = v.clientY; if (!on && Math.hypot(x - x0, y - y0) < 6) return; if (!on) { on = dragging = true; n.classList.add('lift'); }
+    const x = v.clientX, y = v.clientY; if (!on && Math.hypot(x - x0, y - y0) < 6) return; if (!on) { on = dragging = true; n.classList.add('lift'); aimOff(); }
     n.style.transform = box.id === 'blocks' ? `translateX(${x - x0}px)` : `translate(${x - x0}px,${y - y0}px)`;
     let best = Infinity, i = -1; R.forEach((r, k) => { const dx = Math.max(r.left - x, 0, x - r.right), dy = box.id === 'blocks' ? 0 : Math.max(r.top - y, 0, y - r.bottom), d = dx + dy * 4; if (d < best) { best = d; i = k; } });
     all.forEach(a => a.classList.remove('dropa', 'dropb')); to = i === me ? null : i; if (to != null) { after = x > (R[i].left + R[i].right) / 2; all[i].classList.add(after ? 'dropb' : 'dropa'); }
@@ -1550,18 +1577,42 @@ function dragPlay(e, box) {
 const QUICK = ['Intro', 'Verse', 'Pre-chorus', 'Chorus', 'Bridge', 'Instrumental', 'Tag', 'Outro'];
 /* the bar line nearest to now, so a tap a little early or late still lands right */
 const hereBar = s => !st.playing ? Math.max(0, st.bar | 0) : st.pre != null ? st.pre : st.beat < s.beats / 2 ? st.bar : st.bar + 1;
+/* where a tap on the line stands while the song is stopped, in bars of the recording, when that need not be a bar line */
+let spot = null;
+const landing = (s, x, raw) => { if (cfg.step !== 'free') return lineNear(s, x, raw, stepOf(s)); const one = barFrames(s) / RATE; return (Math.round((s.offset + raw * one) * 100) / 100 - s.offset) / one; };
+/* ---- the times under the waveform: one that runs with the song, one for the spot under the mouse or finger ---- */
+let headX = 0, aimAt = null;
+const lineLen = s => Math.max(songLen(s), barPos(s, lastBar(s)));
+/* keep a label inside the part of the line that is on screen */
+function inView(n, x, w) { const b = $('strip'), W = b.clientWidth, a = b.scrollLeft; n.style.left = Math.max(a + 2, Math.min(a + W - w - 2, x - w / 2)).toFixed(1) + 'px'; }
+function headLabel(s, p) { const n = $('headt'); headX = $('line').clientWidth * pct(s, p) / 100; put('headt', stamp(recAt(s, p) / RATE)); inView(n, headX, 62); if (aimAt) aimLabel(); }
+function aimLabel() {
+  const n = $('aimt'), W = $('line').clientWidth, b = $('strip'), x = aimAt.at * W; $('aim').style.left = x.toFixed(1) + 'px'; put('aimt', aimAt.text); $('aim').hidden = n.hidden = false;
+  const w = n.offsetWidth || 62, lo = b.scrollLeft + 2, hi = b.scrollLeft + b.clientWidth - w - 2; let l = Math.max(lo, Math.min(hi, x - w / 2)); const h = Math.max(b.scrollLeft + 2, Math.min(b.scrollLeft + b.clientWidth - 64, headX - 31));
+  if (headX >= b.scrollLeft && headX <= b.scrollLeft + b.clientWidth && l < h + 66 && l + w > h - 4) { l = x >= headX ? h + 66 : h - w - 4; if (l > hi) l = h - w - 4; if (l < lo) l = h + 66; } /* side by side with the running time */
+  n.style.left = l.toFixed(1) + 'px';
+}
+function aimOff() { aimAt = null; $('aim').hidden = $('aimt').hidden = true; }
+/* the spot under the mouse. While placing, also where a tap there will land, when that is somewhere else. */
+function aimMove(e) {
+  if (dragging) return; const s = seen(), r = $('line').getBoundingClientRect(), at = (e.clientX - r.left) / r.width; if (!s || !(at >= 0 && at <= 1)) return aimOff();
+  const all = lineLen(s), sec = recAt(s, at * all) / RATE; let text = stamp(sec, all / RATE / r.width < .06 ? 2 : 1); if (reorderedSong(s)) text += ' in the recording';
+  if (placing) { const c = cur(), raw = Math.max(0, Math.min(lastBar(c) - 1, lineBar(c, e.clientX))), to = barPos(c, st.playing ? lineNear(c, null, raw) : landing(c, null, raw)) / RATE; if (Math.abs(to - sec) > .06) text += ', tap goes to ' + fine(to); }
+  aimAt = { at, text }; aimLabel();
+}
 const lineBar = (s, x) => { const r = $('line').getBoundingClientRect(); return ((x - r.left) / r.width * Math.max(songLen(s), barPos(s, lastBar(s))) - s.offset * RATE) / barFrames(s); };
 function goTo(bar) {
-  const s = seen(); bar = playedBar(s, Math.max(0, Math.min(lastBar(cur()) - 1, bar))) || 0;
+  const s = seen(), c = cur(), raw = Math.max(0, Math.min(lastBar(c) - 1, bar)); spot = !st.playing && cfg.step !== 'bar' ? landing(c, null, raw) : null; bar = playedBar(s, raw) || 0;
   if (st.playing) { send({ t: 'stop' }); st.playing = false; return play(bar); }
   cueBar = bar; send({ t: 'cue', bar }); if (!node) { st.bar = bar; st.pos = barPos(s, bar); } frame();
 }
 function placeSection(name) {
   const s = cur(), v = seen(), bar = hereBar(v); name = name.trim().slice(0, 40); if (!name) return; if (bar >= lastBar(v)) return toast('The song ends here. Go back a little first.');
-  const undo = snap(s), raw = recordedBar(v, bar), at = s.sections.find(x => Math.abs(rb(x) - raw) < .5), one = s.sections.length === 1 && s.sections[0];
+  const undo = snap(s), raw = spot != null && !st.playing ? spot : recordedBar(v, bar), at = s.sections.find(x => Math.abs(rb(x) - raw) < (spot == null ? .5 : .15)), close = !at && s.sections.find(x => Math.abs(rb(x) - raw) < .5 - 1e-6), one = s.sections.length === 1 && s.sections[0];
+  if (close) return toast(`That is too close to ${close.name}, which starts at ${fine(barPos(s, rb(close)) / RATE)}. Leave it at least half a bar.`);
   if (name === 'Verse') name = 'Verse ' + (1 + s.sections.filter(x => rb(x) < raw - .1 && /^verse/i.test(x.name)).length);
   if (at) at.name = name; else { if (one && one.name === 'Song' && rb(one) < raw) one.name = 'Intro'; const x = { bar: 0, name }; putAt(x, raw); keepCue(() => { s.sections.push(x); s.sections.sort(byStart); tidyOrder(s, uid); }); }
-  regrid(s); toast(`${name} starts at ${clock(barPos(s, raw) / RATE)}.`, 'Undo', undo);
+  regrid(s); toast(`${name} starts at ${fine(barPos(s, raw) / RATE)}.`, 'Undo', undo);
 }
 /* moving a section on the line: by its name tag, by the section itself with a mouse, or one bar at a time */
 let picked = null, zoom = 1, swallow = false, dragging = false;
@@ -1592,10 +1643,10 @@ function nudge(x, d) { const s = cur(), i = s.sections.indexOf(x); if (i < 0) re
 function dragSection(e, i, body) {
   const s = cur(), x = s.sections[i], g = $('grips').children[i], blocks = $('blocks').children, line = $('line'), strip = $('strip'), [lo, hi] = room(s, i), end = barPos(s, lastBar(s));
   const r0 = line.getBoundingClientRect(), dx = e.clientX - (r0.left + r0.width * pct(s, barPos(s, rb(x))) / 100), x0 = e.clientX; let b = rb(x), on = false, last = x0, timer = null;
-  const show = () => { b = lineNear(s, x, Math.max(lo, Math.min(hi, lineBar(s, last - dx)))); if (b > hi + .5) b = lineNear(s, x, b, 1, -1); const a = pct(s, barPos(s, b)), to = pct(s, i + 1 < s.sections.length ? barPos(s, rb(s.sections[i + 1])) : end); g.style.left = a + '%'; g.firstChild.textContent = `${x.name}  ${clock(barPos(s, b) / RATE)}`;
-    if (i) { blocks[i].style.left = a + '%'; blocks[i].style.width = to - a + '%'; const p = pct(s, i > 1 ? barPos(s, rb(s.sections[i - 1])) : 0); blocks[i - 1].style.width = a - p + '%'; } put('placehint', `${x.name} starts at ${clock(barPos(s, b) / RATE)}, bar ${Math.floor(b + 1e-4) + 1}`); };
+  const show = () => { const slack = cfg.step === 'bar' ? 0 : .5; b = landing(s, x, Math.max(lo - (i ? slack : 0), Math.min(hi + slack, lineBar(s, last - dx)))); if (b > hi + .5) b = lineNear(s, x, b, stepOf(s), -1); const a = pct(s, barPos(s, b)), to = pct(s, i + 1 < s.sections.length ? barPos(s, rb(s.sections[i + 1])) : end); g.style.left = a + '%'; g.firstChild.textContent = `${x.name}  ${fine(barPos(s, b) / RATE)}`; aimAt = { at: a / 100, text: fine(barPos(s, b) / RATE) }; aimLabel();
+    if (i) { blocks[i].style.left = a + '%'; blocks[i].style.width = to - a + '%'; const p = pct(s, i > 1 ? barPos(s, rb(s.sections[i - 1])) : 0); blocks[i - 1].style.width = a - p + '%'; } put('placehint', `${x.name} starts at ${fine(barPos(s, b) / RATE)}, bar ${Math.floor(b + 1e-4) + 1}`); };
   const move = v => { last = v.clientX; if (!on && Math.abs(last - x0) < 4) return; if (!on) { on = dragging = true; g.classList.add('drag'); if (zoom > 1) timer = setInterval(() => { const r = strip.getBoundingClientRect(), k = last > r.right - 40 ? 14 : last < r.left + 40 ? -14 : 0; if (k) { strip.scrollLeft += k; show(); } }, 40); } show(); };
-  const stop = v => { clearInterval(timer); dragging = false; for (const [n, f] of [['pointermove', move], ['pointerup', stop], ['pointercancel', stop]]) window.removeEventListener(n, f); swallow = on; if (on) setTimeout(() => { swallow = false; }, 60); if (on || !body) picked = x; if (cur() !== s) return; if (on && v.type === 'pointerup' && Math.abs(b - rb(x)) > 1e-6) moveTo(s, x, b); else if (on) draw(); else if (!body) drawPicked(); };
+  const stop = v => { clearInterval(timer); dragging = false; aimOff(); for (const [n, f] of [['pointermove', move], ['pointerup', stop], ['pointercancel', stop]]) window.removeEventListener(n, f); swallow = on; if (on) setTimeout(() => { swallow = false; }, 60); if (on || !body) picked = x; if (cur() !== s) return; if (on && v.type === 'pointerup' && Math.abs(b - rb(x)) > 1e-6) moveTo(s, x, b); else if (on) draw(); else if (!body) drawPicked(); };
   for (const [n, f] of [['pointermove', move], ['pointerup', stop], ['pointercancel', stop]]) window.addEventListener(n, f);
 }
 function drawPicked() {
@@ -1603,7 +1654,7 @@ function drawPicked() {
   $('picked').replaceChildren(...(i < 0 ? [el('span', { textContent: 'Drag a name tag to move that section.' })] : [el('strong', { textContent: picked.name }), el('button', { id: 'earlier', textContent: '◀ Earlier', ariaLabel: `Move ${picked.name} one bar earlier`, onclick: () => nudge(picked, -1) }), el('button', { id: 'later', textContent: 'Later ▶', ariaLabel: `Move ${picked.name} one bar later`, onclick: () => nudge(picked, 1) }), el('button', { id: 'hearit', textContent: 'Hear it', onclick: () => { hearSection(picked); } })]));
 }
 function setZoom(z) {
-  zoom = Math.max(1, Math.min(8, z)); const s = cur(), strip = $('strip'); $('line').style.width = zoom * 100 + '%'; $('zout').disabled = zoom === 1; $('zin').disabled = zoom === 8; drawWave();
+  zoom = Math.max(1, Math.min(8, z)); const s = cur(), strip = $('strip'); $('line').style.width = zoom * 100 + '%'; $('zout').disabled = zoom === 1; $('zin').disabled = zoom === 8; document.body.classList.toggle('zoomed', zoom > 1); aimOff(); drawWave();
   const at = s.sections.includes(picked) && !st.playing ? barPos(s, rb(picked)) : st.pos || 0; strip.scrollLeft = zoom === 1 ? 0 : $('line').clientWidth * pct(s, at) / 100 - strip.clientWidth / 2;
 }
 /* a new tempo moves the bar lines, not the music, so sections stay where they were heard */
@@ -1614,7 +1665,7 @@ function retime(s, change) {
 function pick(id) {
   if (id === cfg.song && loadedId === id) return;
   if (st.playing) { if (armed !== id) { armed = id; setTimeout(() => armed = null, 2500); return toast('A song is playing. Tap again to stop it and switch.'); } send({ t: 'stop' }); }
-  armed = null; placing = ordering = false; picked = chosen = null; waiting.clear(); cfg.song = id; cueBar = 0; saveCfg(); playWhenReady = null; st = { ...st, playing: false, bar: 0, beat: 0, sec: -1, pos: 0, q: null, pre: null, loop: false, hold: false, holdReq: false, pk: [] };
+  armed = null; placing = ordering = false; picked = chosen = spot = null; waiting.clear(); cfg.song = id; cueBar = 0; saveCfg(); playWhenReady = null; st = { ...st, playing: false, bar: 0, beat: 0, sec: -1, pos: 0, q: null, pre: null, loop: false, hold: false, holdReq: false, pk: [] };
   if (node) { loadedId = null; load(cur()); } draw();
 }
 function beside(d) { const ids = set().ids, i = ids.indexOf(cfg.song); return i < 0 ? null : songs.get(ids[i + d]) || null; }
@@ -1638,7 +1689,7 @@ function frame() {
   fit(); put('nxt', st.end ? 'Last hit' : st.holdReq ? 'Click only' : st.hold && !st.q ? 'Band waits' : next ? word(next) : st.q && st.q.i < 0 ? 'Band back in' : st.playing ? 'End' : (beside(1) || {}).title || 'End'); put('left', left);
   const B = $('beats'); if (B.childElementCount !== s.beats) B.replaceChildren(...Array.from({ length: s.beats }, () => el('i')));
   [...B.children].forEach((x, k) => x.classList.toggle('lit', st.playing && k === st.beat));
-  const len = songLen(s), p = Math.max(0, Math.min(len, st.pos || 0)); $('head').style.left = pct(s, p) + '%'; if (zoom > 1 && st.playing && !dragging) { const b = $('strip'), W = b.clientWidth, x = $('line').clientWidth * pct(s, p) / 100 - b.scrollLeft; if (x > W * .85 && x < W + 40) b.scrollLeft += x - W * .15; }
+  const len = songLen(s), p = Math.max(0, Math.min(len, placing && !st.playing && spot != null ? barPos(cur(), spot) : st.pos || 0)); $('head').style.left = pct(s, p) + '%'; headLabel(s, p); if (zoom > 1 && st.playing && !dragging) { const b = $('strip'), W = b.clientWidth, x = $('line').clientWidth * pct(s, p) / 100 - b.scrollLeft; if (x > W * .85 && x < W + 40) b.scrollLeft += x - W * .15; }
   put('tpos', clock(p / RATE)); put('ready', st.playing || !node || loadedId !== s.id ? (Date.now() - missAt < 8000 ? 'The sound dropped out for a moment' : '') : st.soon ? 'Loaded' : 'Loading…');
   const P = $('play'); P.textContent = st.playing ? 'Stop' : 'Play'; P.classList.toggle('stop', st.playing);
   $('loop').classList.toggle('on', !!st.loop); $('hold').classList.toggle('on', !!(st.hold || st.holdReq)); $('hold').textContent = st.hold ? 'Bring band back' : 'Hold on click'; $('pad').classList.toggle('on', !!st.pad); $('pad').textContent = st.pad && padKey ? 'Pad in ' + padKey : 'Pad';
@@ -1651,7 +1702,7 @@ function frame() {
   if (tab === 'song' || placing) markRow(st.playing && st.pre == null && S[i] ? S[i].id : '');
   if (ordering && !dragging) [...$('cards').children].forEach(b => b.classList.toggle('at', !!S[i] && b.dataset.k === S[i].id));
   if (tab === 'stage' && st.pk) { const M = $('mixer').querySelectorAll('[data-pk]'); M.forEach(m => { const v = st.pk[m.dataset.pk] || 0; m.style.transform = 'scaleY(' + (v < .001 ? 0 : Math.min(1, 1 + Math.log10(v) / 2.4)).toFixed(3) + ')'; }); }
-  if (placing && !dragging) put('placehint', st.playing ? 'Tap a name as that part starts. It lands on the nearest bar.' : `Stopped at ${clock(p / RATE)}. A name you tap now starts here. Tap the song line to go somewhere else, or press Play.`);
+  if (placing && !dragging) put('placehint', st.playing ? 'Tap a name as that part starts. It lands on the nearest bar.' : `Stopped at ${fine(p / RATE)}. A name you tap now starts here. Tap the song line to go somewhere else, or press Play.`);
 }
 /* The section name fills its space on any screen without breaking a word. */
 let fitted = ''; function fit() { const n = $('cur'), w = n.parentElement.clientWidth, k = n.textContent + w + innerHeight; if (k === fitted || !w) return; fitted = k; n.style.fontSize = ''; const real = n.scrollWidth, size = parseFloat(getComputedStyle(n).fontSize); if (real > w) n.style.fontSize = Math.max(28, Math.floor(size * w / real * .98)) + 'px'; }
@@ -1744,9 +1795,14 @@ function drawStage() {
   $('grips').replaceChildren(...(placing ? s.sections.map((x, i) => { const a = pct(s, barPos(s, x.bar)), to = pct(s, i + 1 < s.sections.length ? barPos(s, s.sections[i + 1].bar) : end); return el('button', { className: 'grip', 'data-i': String(i), ariaLabel: `${x.name}, starts at bar ${x.bar + 1}. Drag, or use the arrow keys, to move it`, style: `left:${a}%;max-width:max(44px,calc(${to - a}% + 10px))` }, el('span', { className: kindClass(x.name), textContent: x.name })); }) : []));
   if (placing) { drawPicked(); $('zout').disabled = zoom === 1; } drawWave(); drawRows();
 }
+function drawRuler(s) {
+  const c = $('ruler'), w = c.clientWidth, h = c.clientHeight; if (!w) return; const d = Math.min(2, devicePixelRatio || 1, 16000 / w); c.width = w * d; c.height = h * d; const g = c.getContext && c.getContext('2d'); if (!g) return;
+  g.scale(d, d); g.font = `500 13px ${getComputedStyle(document.body).fontFamily}`; g.textBaseline = 'middle';
+  for (const [x, text, big] of rulerMarks(s, w, lineLen(s))) { g.fillStyle = big ? 'rgba(255,255,255,.55)' : 'rgba(255,255,255,.25)'; g.fillRect(x, 0, 1, big ? 9 : 5); if (text) { g.fillStyle = '#b9c2c9'; g.fillText(text, x + 4, h / 2 + 2); } }
+}
 function drawWave() {
   const s = seen(), c = $('wave'), w = c.clientWidth, h = c.clientHeight; if (!s || !w) return; const d = Math.min(2, devicePixelRatio || 1, 16000 / w); c.width = w * d; c.height = h * d;
-  const g = c.getContext && c.getContext('2d'); if (!g) return; const all = Math.max(songLen(s), barPos(s, lastBar(s))), n = Math.floor(w / 3), len = all / ENVLEN, wide = Math.max(1, Math.ceil(len / n));
+  drawRuler(s); const g = c.getContext && c.getContext('2d'); if (!g) return; const all = lineLen(s), n = Math.floor(w / 3), len = all / ENVLEN, wide = Math.max(1, Math.ceil(len / n));
   if (placing) { const px = barFrames(s) / all * w, every = px >= 7 ? 1 : px >= 1.8 ? 4 : 16; for (let b = 0; b < lastBar(s); b += every) { g.fillStyle = b % 4 ? 'rgba(255,255,255,.10)' : 'rgba(255,255,255,.30)'; g.fillRect(barPos(s, b) / all * w * d, 0, d, h * d); } }
   const from = Array.from({ length: n }, (_, i) => { let a = Math.floor(i / n * len), b = Math.max(a + 1, Math.floor((i + 1) / n * len)); if (s.flat && !s.whole) { let x = s.sections[0]; for (const y of s.sections) if (y.p <= a * ENVLEN + 1) x = y; a = Math.max(0, a + Math.round((s.offset * RATE + x.src * barFrames(s) - x.p) / ENVLEN)); b = a + wide; } return [a, b]; });
   const L = live(s), lanes = L.filter(x => x.role === 'music'), solo = lanes.some(x => x.solo), H = h / Math.max(1, lanes.length);
@@ -1839,7 +1895,7 @@ function sectionRows(s, rec) {
       again ? el('button', { className: 'more', id: 'mo-' + k, textContent: '×', ariaLabel: 'Take out this repeat of ' + x.name, onclick: () => leaveOut(k) }) : el('button', { className: 'more', id: 'mo-' + k, textContent: '×', ariaLabel: 'Remove the mark for ' + x.name, onclick: () => dropMark(s, x) }));
   };
   const amber = s.sections.some(x => x.off); let shown = 0;
-  return [el('div', { className: 'stepper', role: 'group', ariaLabel: 'Section times go to' }, el('span', { textContent: 'Times go to' }), el('span', { className: 'seg' }, ...Object.entries(STEPS).map(([k, n]) => el('button', { id: 'step-' + k, textContent: n, className: cfg.step === k ? 'on' : '', ariaPressed: String(cfg.step === k), onclick: () => { cfg.step = k; saveCfg(); drawRows(); } })))),
+  return [el('div', { className: 'stepper', role: 'group', ariaLabel: 'Section times go to' }, el('span', { textContent: 'Times go to' }), el('span', { className: 'seg' }, ...Object.entries(STEPS).map(([k, n]) => el('button', { id: 'step-' + k, textContent: n, className: cfg.step === k ? 'on' : '', ariaPressed: String(cfg.step === k), onclick: () => { cfg.step = k; spot = null; saveCfg(); drawRows(); frame(); } })))),
     el('p', { className: 'note', textContent: { bar: 'A time you type goes to the nearest bar line, and − and + move one bar. The click stays even.', beat: 'A time you type goes to the nearest beat, and − and + move one beat.', free: 'A section starts exactly where you type, and − and + move 0.05 seconds. The click starts a new bar there.' }[cfg.step] || '' }),
     lead ? el('div', { className: 'lead' }, el('span', { textContent: `0:00 to ${fine(barPos(s, rb(first)) / RATE)} comes before ${first.name}${s.order ? ' and plays with it' : ''}.` }), el('button', { id: 'mklead', className: 'soft', textContent: 'Make it a section', onclick: () => { const undo = snap(s); keepCue(() => opening(s)); regrid(s); toast('The opening is now a section called Start.', 'Undo', undo); } })) : null,
     ...L.map((c, i) => row(c, i, c.x.cut ? '' : String(++shown))), out.length && !rec ? el('p', { className: 'note', textContent: 'Left out of this song:' }) : null, ...(rec ? [] : out.map(x => row({ k: x.id, x }, null))),
@@ -2174,14 +2230,15 @@ function wire() {
   $('cards').onkeydown = e => { const b = e.target.closest('[data-k]'), d = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (!b || !d) return; e.preventDefault(); e.stopPropagation(); const k = b.dataset.k; shift(k, d); const n = [...$('cards').children].find(x => x.dataset.k === k); if (n) n.focus(); };
   document.body.append(el('datalist', { id: 'names' }, ...NAMES.map(n => el('option', { value: n })))); $('quick').replaceChildren(...QUICK.map(n => el('button', { className: kindClass(n), textContent: n, onclick: () => placeSection(n) })));
   const other = () => { placeSection($('othername').value); $('othername').value = ''; }; $('otheradd').onclick = other; $('othername').onkeydown = e => { if (e.key === 'Enter') other(); };
-  $('line').addEventListener('click', e => { if (swallow) { swallow = false; e.stopPropagation(); return; } if (!placing) return; if (e.target.closest('#grips button')) return; e.stopPropagation(); goTo(lineBar(cur(), e.clientX)); }, true);
+  $('line').addEventListener('click', e => { if (swallow) { swallow = false; e.stopPropagation(); return; } if (!placing) return; if (e.target.closest('#grips button')) return; e.stopPropagation(); goTo(lineBar(cur(), e.clientX)); aimMove(e); }, true);
   $('grips').onpointerdown = e => { const g = e.target.closest('button'); if (g) { e.preventDefault(); g.focus(); dragSection(e, +g.dataset.i); } };
   $('grips').onkeydown = e => { const g = e.target.closest('button'), d = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (g && d) { e.preventDefault(); e.stopPropagation(); const i = +g.dataset.i; nudge(cur().sections[i], d); const n = $('grips').children[i]; if (n) n.focus(); } };
   $('grips').onclick = e => { const g = e.target.closest('button'); if (g && !e.detail) { picked = cur().sections[+g.dataset.i]; drawPicked(); } }; /* Enter or a screen reader */
   /* with a mouse the whole section can be dragged; a finger there scrolls the zoomed line instead */
   $('blocks').onpointerdown = e => { const i = [...$('blocks').children].indexOf(e.target.closest('button')); if (placing && i > 0 && e.pointerType !== 'touch' && !e.button) dragSection(e, i, true); };
   /* someone dragging on the line outside editing wants to move a section: show the way, and don't jump the song */
-  let from = null; $('line').addEventListener('pointerdown', e => { swallow = false; from = placing || ordering || locked ? null : e.clientX; }); $('line').addEventListener('pointermove', e => { if (from != null && Math.abs(e.clientX - from) > 16) { from = null; swallow = true; const one = cur().sections.length < 2; toast(one ? 'Place the sections first, then you can move them.' : 'To change the order of the sections, press Change order.', one ? 'Edit sections' : 'Change order', () => { one ? setPlacing(true) : setOrdering(true); tab = 'stage'; draw(); }); } }); for (const n of ['pointerup', 'pointercancel', 'pointerleave']) $('line').addEventListener(n, () => { from = null; });
+  let from = null; $('line').addEventListener('pointerdown', e => { swallow = false; from = placing || ordering || locked ? null : e.clientX; }); $('line').addEventListener('pointermove', e => { if (from != null && Math.abs(e.clientX - from) > 16) { from = null; swallow = true; if (e.pointerType === 'touch') return; const one = cur().sections.length < 2; toast(one ? 'Place the sections first, then you can move them.' : 'To change the order of the sections, press Change order.', one ? 'Edit sections' : 'Change order', () => { one ? setPlacing(true) : setOrdering(true); tab = 'stage'; draw(); }); } }); for (const n of ['pointerup', 'pointercancel', 'pointerleave']) $('line').addEventListener(n, () => { from = null; });
+  { const L = $('line'); for (const t of ['pointermove', 'pointerdown']) L.addEventListener(t, aimMove); for (const t of ['pointerleave', 'pointercancel']) L.addEventListener(t, () => { if (!dragging) aimOff(); }); L.addEventListener('pointerup', e => { if (e.pointerType !== 'mouse' && !dragging) aimOff(); }); let last = 0; L.addEventListener('pointermove', e => { last = e.clientX; }); $('strip').addEventListener('scroll', () => { if (aimAt && !dragging) aimMove({ clientX: last }); else frame(); }); }
   $('zin').onclick = () => setZoom(zoom * 2); $('zout').onclick = () => setZoom(zoom / 2);
   $('dup').onclick = async () => { const s = cur(); if (!s.demo) return toast('To copy a song, add its stems again under another name.'); const c = { ...structuredClone({ ...s, stems: s.stems.map(({ env, ...x }) => x) }), id: uid(), title: s.title + ' copy' }; songs.set(c.id, c); set().ids.push(c.id); saveSong(c); saveCfg(); pick(c.id); };
   $('del').onclick = () => { const s = cur(); if (songs.size < 2) return toast('Keep at least one song here.'); if (st.playing) return toast('Stop the song first.');
