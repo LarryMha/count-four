@@ -1337,7 +1337,7 @@ const saveSong = s => later('s' + s.id, () => songs.has(s.id) && DB.put('songs',
 const saveCfg = () => later('cfg', () => DB.put('kv', [['cfg', cfg], ['sets', sets]]).catch(noRoom));
 const noRoom = e => toast(e && e.name === 'QuotaExceededError' ? 'This device has no room left for more stems.' : 'This browser would not save that. It works until you close the page.');
 
-let toastT; function toast(text, act, fn) { const t = $('toast'); t.replaceChildren(el('span', { textContent: text })); if (act) t.append(el('button', { textContent: act, onclick: () => { t.hidden = true; fn(); } })); t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => t.hidden = true, act ? 7000 : 4200); }
+let toastT; function toast(text, act, fn) { const t = $('toast'); t.replaceChildren(el('span', { textContent: text })); if (act) t.append(el('button', { textContent: act, onclick: () => { t.hidden = true; fn(); } })); t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => t.hidden = true, act ? /^Use /.test(act) ? 15000 : 9000 : 4200); }
 
 /* ---------- audio ---------- */
 let ctx, node, gen = 0, loadedId = null, maxCh = 2, booting, playWhenReady = null;
@@ -1865,7 +1865,7 @@ function rowShift(k, d) { const L = plays(cur()), i = L.findIndex(c => c.k === k
 /* dragging a row by its handle. The row follows the finger, a line shows where it will land, and the page scrolls at its edges. */
 function dragRow(e) {
   if (e.button) return; e.preventDefault(); const box = $('sections'), n = e.target.closest('.srow'), view = $('song'), all = [...box.querySelectorAll('.srow')].filter(r => r.querySelector('button.hnd')), me = all.indexOf(n), y0 = e.clientY + view.scrollTop; if (me < 0) return;
-  n.querySelector('.hnd').focus(); const R = all.map(x => { const r = x.getBoundingClientRect(); return { top: r.top + view.scrollTop, bottom: r.bottom + view.scrollTop }; }); let on = false, y = e.clientY, to = null, after = false, timer = null;
+  n.querySelector('.hnd').focus({ preventScroll: true }); const R = all.map(x => { const r = x.getBoundingClientRect(); return { top: r.top + view.scrollTop, bottom: r.bottom + view.scrollTop }; }); let on = false, y = e.clientY, to = null, after = false, timer = null;
   const show = () => {
     const at = y + view.scrollTop; n.style.transform = `translateY(${at - y0}px)`; let i = R.findIndex(r => at < (r.top + r.bottom) / 2); after = i < 0; if (after) i = R.length - 1;
     all.forEach(a => a.classList.remove('dropa', 'dropb')); const slot = after ? R.length : i; to = slot === me || slot === me + 1 ? null : i; if (to != null) all[to].classList.add(after ? 'dropb' : 'dropa');
