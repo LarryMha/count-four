@@ -143,17 +143,25 @@ header{padding:8px 12px}nav button{flex:1;padding:8px 4px}
 .xrow{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 88px;background:var(--pan);padding:8px;border-radius:10px}.xrow>:first-child{grid-column:1/-1}}
 @media(max-width:720px){.now{display:grid;grid-template-columns:minmax(0,1fr)}.now>*{grid-column:1!important;grid-row:auto!important}#stage{padding:10px 10px 0}.setrow{flex-wrap:wrap}.set{flex-wrap:wrap;flex-basis:100%}.vol,.vol #allvol{flex:1}.songline{flex-wrap:wrap}.transport{grid-template-columns:repeat(4,minmax(0,1fr))}.set ol{order:3;flex-basis:100%}.transport button{min-height:54px;font-size:15px}.transport button::after{display:none}.songline .time{order:-1;margin-left:auto}.songline>div:first-child{flex-basis:70%}.mix{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
+/* MIDI */
+#midi{max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block;flex:none}#midi.live{box-shadow:inset 0 0 0 2px #7fc08a}#midi[aria-expanded=true]:not(.bad){background:var(--bg)}
+#midibar{background:var(--pan);border-top:1px solid var(--ln);padding:10px 16px;display:grid;gap:10px;flex:none;max-height:38vh;overflow:auto}#midibar[hidden]{display:none}#midibar p{margin:0;font-weight:600;flex:1 1 300px}#midibar a{color:var(--sand);font-weight:700;overflow-wrap:anywhere}#midibar .row{margin:0;align-items:center}
+#midilist{display:flex;flex-wrap:wrap;gap:8px}.pairing{display:flex;align-items:center;gap:8px;background:var(--bg);border-radius:10px;padding:2px 2px 2px 12px}.pairing small{color:var(--mut);font-size:14px}.pairing button{min-height:40px;padding:4px 12px;font-size:14px;background:var(--pan2)}
+body.pairing .mp,#midibar .mp{outline:2px dashed #93a0ac;outline-offset:-2px;cursor:pointer}body.pairing .mp.has,#midibar .mp.has{outline:2px solid #7fc08a}body.pairing .mp.sel,#midibar .mp.sel{outline:4px solid var(--sand);outline-offset:-2px;animation:want 1s infinite alternate}@keyframes want{to{outline-color:#fff}}body.pairing #blocks .mp:not(.sel){outline:none}
+@media(max-width:1100px){#midi{max-width:120px}}
 </style></head><body>
 <header>
   <b class="brand">Count Four</b>
   <nav aria-label="Views">
     <button id="tab-home" data-tab="home">Set lists</button><button id="tab-stage" data-tab="stage">Stage</button><button id="tab-song" data-tab="song">Song</button><button id="tab-sound" data-tab="sound">Sound</button><button id="tab-help" data-tab="help">Help</button>
   </nav>
+  <button id="midi" class="chip" aria-expanded="false" aria-controls="midibar">Pedals, MIDI</button>
   <button id="outchip" class="chip" title="Where the click is going"></button>
   <span id="clock"></span>
   <claude-share></claude-share>
 </header>
 <div id="alert" role="alert" hidden></div>
+<section id="midibar" aria-label="Pedals and MIDI" hidden></section>
 
 <main id="home" class="view">
   <p id="trial" hidden></p>
@@ -335,12 +343,29 @@ header{padding:8px 12px}nav button{flex:1;padding:8px 4px}
     <h2>Keys and foot pedals</h2>
     <p>A Bluetooth page-turning pedal works, because it sends the same keys.</p>
     <dl class="keys"><dt>Space</dt><dd>Play or stop</dd><dt>Right arrow or Page Down</dt><dd>Go to the next section</dd><dt>Left arrow or Page Up</dt><dd>Repeat this section</dd><dt>1 to 9</dt><dd>Go to that section</dd><dt>L, H, F, P, N</dt><dd>Loop, hold, fade, pad, next song</dd><dt>B, held down</dt><dd>Breakdown</dd><dt>E</dt><dd>End on the next bar</dd><dt>Esc</dt><dd>Cancel a jump</dd></dl>
+    <h2>Pair a foot pedal or a MIDI device</h2>
+    <ol>
+      <li>Plug it in, press Pedals, MIDI at the top, then press the pedal. The bar shows what the pedal sent.</li>
+      <li>Choose what it should do. With one pedal, Start, then next section suits most songs: it starts the song, and each press after that goes to the next section.</li>
+      <li>If nothing shows, it may be a MIDI pedal. Press Connect MIDI, press Allow when the browser asks, and press the pedal again.</li>
+      <li>For anything else on the Stage page, press Pair a control on the page, tap the control, then press the pedal, pad or key. A MIDI knob or slider can move a level.</li>
+    </ol>
+    <ul>
+      <li><b>Sections:</b> the first section button plays the first section of every song. Previous section goes back to the start of this section first, then to the one before.</li>
+      <li><b>Stems:</b> what you pair with the drums works the drums in every song.</li>
+      <li><b>Breakdown:</b> lasts as long as you hold the pedal or pad down.</li>
+      <li><b>Knobs:</b> a level never jumps. Turn the knob to where the level is and it takes over from there.</li>
+      <li><b>A MIDI pedal that only works every second press:</b> press Needs two presses? beside it in the bar.</li>
+      <li><b>Lock screen:</b> pedals and MIDI keep working, and stopping the song still takes two presses.</li>
+    </ul>
+    <p>Pedals that type keys need no permission, and can work on an iPad too. Keep Count Four in front, because keys go to the app you are in. MIDI works in Chrome on the Mac. Safari, iPads and iPhones have no MIDI in the browser. A pedal that sends mouse clicks or volume keys can't be paired, but many come with a small program that sets which key they send. Choose Page Down there.</p>
+    <p>The pairings stay on this device, for every song.</p>
     <h2>What this version can't do yet</h2>
     <ul>
       <li>Change a song's key or speed. Buy or export the stems in the key you sing.</li>
       <li>Follow songs whose tempo changes. Those play fine with their own click stem, but section jumps won't land on the beat.</li>
       <li>Use more than two outputs on an iPhone or iPad.</li>
-      <li>Send MIDI to lyrics or lights, or run two devices in step.</li>
+      <li>Send MIDI out to lyrics or lights, or run two devices in step.</li>
       <li>Promise sound with the phone locked. Keep the screen on.</li>
     </ul>
     <h2>The guide voice</h2>
@@ -1033,6 +1058,170 @@ function demoEnv(stem) {
     const p = pattern(id, inst, v), s = (Math.round(inf[1] * bf + i * ENVLEN - b * bf)) % p.length, k = v + ':' + s; if (memo[k] == null) { let e = 0; for (let q = 0; q < ENVLEN; q += 4) e += p[(s + q) % p.length] ** 2; memo[k] = e / (ENVLEN / 4); } env[i] = memo[k]; }
   return env;
 }
+/* ---------- pedals and MIDI: foot pedals, pads, keyboards and knobs that work the stage ----------
+   A pairing is { k: the message, a: what it does, each: true for a pedal that clicks on and off }.
+   k is k:key for a pedal or keyboard that types, and for MIDI n:channel:note, c:channel:controller or p:channel:program.
+   Pairings belong to this device, not to a song. */
+const Midi = { access: null, state: 'off', why: '', names: [], pairing: false, open: false, want: null, last: {}, knob: {}, seen: '', lost: false, fresh: null, down: new Map(), mod: null };
+const START = 'go', TRANSPORT = { play: 'Play or stop', next: 'Next song', loop: 'Loop section', hold: 'Hold on click', drop: 'Breakdown', end: 'End', fade: 'Fade out', pad: 'Pad', cancel: 'Cancel jump' };
+const pairs = () => (cfg.midi && Array.isArray(cfg.midi.map) ? cfg.midi : cfg.midi = { on: false, map: [] }).map;
+const EARS = { '@click': 'Click', '@cue': 'Guide', '@all': 'All music' };
+function actName(a) {
+  if (a === START) return 'Start, then next section';
+  if (TRANSPORT[a]) return TRANSPORT[a]; const [t, v] = [a.slice(0, a.indexOf(':')), a.slice(a.indexOf(':') + 1)], n = EARS[v] || v;
+  return t === 'sec' ? v === '+' ? 'Next section' : v === '-' ? 'Previous section' : 'Section ' + v : t === 'vol' ? n + ' level' : t === 'solo' ? 'Solo ' + n : n + ' on or off';
+}
+const KEYNAMES = { Space: 'Space', ArrowRight: 'Right arrow', ArrowLeft: 'Left arrow', ArrowUp: 'Up arrow', ArrowDown: 'Down arrow', PageDown: 'Page Down', PageUp: 'Page Up', Escape: 'Esc', ControlLeft: 'Left Control', ControlRight: 'Right Control', ShiftLeft: 'Left Shift', ShiftRight: 'Right Shift', AltLeft: 'Left Option', AltRight: 'Right Option', MetaLeft: 'Left Command', MetaRight: 'Right Command' };
+const typed = k => k.slice(2).split('+').map(x => KEYNAMES[x] || x.replace(/^Key(?=.$)|^Digit(?=.$)/, '').replace(/^Numpad(?=.)/, 'Number pad ')).join(' + ');
+/* what the app already does with a key nobody paired */
+const USUAL = { Space: 'plays and stops', ArrowRight: 'goes to the next section', PageDown: 'goes to the next section', ArrowLeft: 'repeats this section', PageUp: 'repeats this section', KeyL: 'loops', KeyH: 'holds on the click', KeyF: 'fades out', KeyP: 'plays the pad', KeyN: 'goes to the next song', KeyE: 'ends the song', KeyB: 'is Breakdown' };
+const keyName = k => { if (k[0] === 'k') return typed(k); const [t, c, n] = k.split(':'); return { n: 'Note ', c: 'Control ', p: 'Program ' }[t] + n + (c === '1' ? '' : ', channel ' + c); };
+const inList = s => s.sections.map((x, i) => x.cut ? -1 : i).filter(i => i >= 0);
+/* the control on screen, as an action */
+function actOf(b) {
+  if (!b || !b.id && !b.parentElement) return null; const id = b.id || '', box = b.parentElement.id;
+  if (TRANSPORT[id]) return id; if (id === 'v-all') return 'vol:@all';
+  if (box === 'jumps' || box === 'blocks') { const n = inList(seen()).indexOf([...b.parentElement.children].indexOf(b)); return n < 0 ? null : 'sec:' + (n + 1); }
+  const ch = b.closest('.ch'); if (!ch) return null; const own = ch.querySelector('.padb').id.slice(2), x = cur().stems.find(y => y.id === own), n = x ? x.name : '@' + own;
+  return b.classList.contains('padb') ? 'on:' + n : b.type === 'range' ? 'vol:' + n : x && x.role === 'music' ? 'solo:' + n : null;
+}
+/* a pairing made with the drums works the drums in every song, also where they carry another drum name */
+function stemFor(name) {
+  const L = live(cur()), n = name.toLowerCase(), hit = L.find(x => x.name.toLowerCase() === n); if (hit) return hit;
+  const kind = s => HUES.findIndex(h => h[0].test(s)), k = kind(name); return k < 0 ? null : L.find(x => x.role === 'music' && kind(x.name) === k) || null;
+}
+/* where a level stands, 0 to 1 along its slider, and how to move it */
+function levelOf(v) {
+  const on = (get, set, max, id, save) => ({ at: Math.sqrt(get() / max), to: p => { set(p * p * max); save(); sendMix(); const n = $(id); if (n) n.value = Math.round(p * 100); } });
+  if (v === '@all') return on(() => cfg.master, g => cfg.master = g, 1.5, 'v-all', saveCfg); if (v === '@click') return on(() => cfg.click, g => cfg.click = g, 1, 'v-click', saveCfg); if (v === '@cue') return on(() => cfg.cue, g => cfg.cue = g, 1.2, 'v-cue', saveCfg);
+  const s = cur(), x = stemFor(v); return x ? on(() => x.gain, g => x.gain = g, 2, 'v-' + x.id, () => { saveSong(s); later('w', drawWave, 200); }) : null;
+}
+/* A knob never makes a level jump: it takes over once it reaches where the level is. */
+function turn(k, v, raw) {
+  const L = levelOf(v), K = Midi.knob[k] ||= {}, p = raw / 127; if (!L) return absent(v); const near = Math.abs(p - L.at) < .04, held = K.set != null && Math.abs(L.at - K.set) < .006, met = K.p != null && (K.p - L.at) * (p - L.at) <= 0;
+  K.p = p; if (held || near || met) { K.set = p; L.to(p); } else { K.set = null; later('mk', () => { const l = levelOf(v); if (l && Math.abs((Midi.knob[k] || {}).p - l.at) >= .04) toast(`${actName('vol:' + v)} is at ${Math.round(l.at * 100)}. Turn the knob ${Midi.knob[k].p < l.at ? 'up' : 'down'} to there and it takes over.`); }, 250); }
+}
+const absent = n => toast(`This song has no stem called ${n}.`);
+/* true when the browser will let sound start: it wants one tap or key on the page first */
+const touched = () => !!ctx || !navigator.userActivation || navigator.userActivation.hasBeenActive;
+function act(a, down, who = 'midi') {
+  if (a === 'drop') return breakdown(who, down && st.playing && !$('drop').disabled); if (!down || busy) return;
+  const v = a.slice(a.indexOf(':') + 1), starts = a === 'play' || a === START || a === 'next' || a.startsWith('sec:');
+  if (tab === 'home' && !st.playing && starts) return toast('Press Open on stage first, then MIDI can start the song.');
+  if ((a === 'play' || a === START) && !st.playing && !touched()) return toast('Tap the page once, so the browser lets the sound start.');
+  if (a === START) return st.playing ? nav(1) : toggle();
+  if (a.startsWith('sec:')) { if (v === '+') return nav(1); if (v === '-') return nav(-1); const i = inList(seen())[v - 1]; return i == null ? toast(`This song has no section ${v}.`) : jump(i); }
+  if (a === '' || a.startsWith('vol:')) return;
+  if (a.startsWith('on:') || a.startsWith('solo:')) { if (v === '@click' || v === '@cue') return flipEar(v.slice(1)); const x = stemFor(v); return x ? a[0] === 'o' ? flipMute(x) : flipSolo(x) : absent(v); }
+  if (/^(loop|hold|fade|end|cancel)$/.test(a) && !st.playing || a === 'end' && (st.pre != null || st.hold)) return;
+  $(a).onclick();
+}
+/* one message from a device */
+function heardMidi(d) {
+  if (!d || d[0] >= 240 || d.length < 2) return; const c = (d[0] & 15) + 1, cmd = d[0] >> 4, t = { 8: 'n', 9: 'n', 11: 'c', 12: 'p' }[cmd]; if (!t) return;
+  const k = `${t}:${c}:${d[1]}`, val = t === 'p' ? 127 : cmd === 8 ? 0 : d[2], was = Midi.last[k]; Midi.last[k] = val;
+  const go = t === 'p' || (t === 'n' ? val > 0 : val >= 64 && (was == null || was < 64 || was === 127 && val === 127)), p = pairs().find(x => x.k === k);
+  if (Midi.pairing) { if (Midi.want) { if (t !== 'n' || val) learn(k); } else if (go || t === 'c') show(k, p); return; }
+  if (!p) { if (Midi.open && (go || t === 'c')) show(k); return; }
+  if (p.a.startsWith('vol:')) { if (t === 'c') turn(k, p.a.slice(4), val); return; }
+  if (p.a === 'drop') return t === 'p' ? act('drop', !holds.has('midi')) : act('drop', t === 'n' ? val > 0 : val >= 64);
+  if (go || p.each && t === 'c' && val < 64 && was >= 64) act(p.a, true);
+}
+/* what just came in, with what it does now or could do */
+function show(k, p) {
+  if (p) { Midi.fresh = null; Midi.seen = `That was ${keyName(k)}. It works ${actName(p.a)}.`; } else { Midi.fresh = k; const u = k[0] === 'k' && USUAL[k.slice(2)]; Midi.seen = `That was ${keyName(k)}. ` + (u ? `It already ${u}. To change that, choose what it should do.` : 'Choose what it should do.'); }
+  drawMidi();
+}
+function choose1(a) { if (Midi.fresh && !Midi.want) { Midi.want = a; return learn(Midi.fresh); } Midi.want = Midi.want === a ? null : a; Midi.seen = ''; drawMidi(); }
+function learn(k) {
+  const a = Midi.want, t = k[0]; Midi.fresh = null; if (a.startsWith('vol:') && t !== 'c') { Midi.seen = `That was ${keyName(k)}, and a level needs a MIDI knob or slider.`; return drawMidi(); }
+  const M = pairs(), old = M.find(x => x.k === k && x.a !== a), before = M.map(x => ({ ...x })); cfg.midi.map = M.filter(x => x.k !== k && (x.a !== a || (x.k[0] === 'k') !== (t === 'k'))); cfg.midi.map.push({ k, a }); saveCfg(); delete Midi.knob[k];
+  Midi.want = null; Midi.seen = `${keyName(k)} now works ${actName(a)}. ` + (Midi.pairing ? 'Tap another control, or press Done.' : 'Press it to try.'); if (old) toast(`${keyName(k)} worked ${actName(old.a)} before.`, 'Undo', () => { cfg.midi.map = before; saveCfg(); drawMidi(); }); drawMidi();
+}
+/* A pedal that types keys. A pairing wins over whatever the page would do with that key; text boxes stay normal. */
+const MODS = /^(Shift|Control|Alt|Meta)(Left|Right)?$/, POINT = 'button,a,label,input';
+const keyOf = e => { const c = e.code || e.key || ''; return 'k:' + (MODS.test(c) ? '' : (e.ctrlKey ? 'Control+' : '') + (e.altKey ? 'Option+' : '') + (e.shiftKey ? 'Shift+' : '') + (e.metaKey ? 'Command+' : '')) + c; };
+const typing = n => !!n && (n.tagName === 'TEXTAREA' || n.isContentEditable || n.tagName === 'INPUT' && !/^(range|file|checkbox|radio|button)$/.test(n.type) || n.tagName === 'SELECT' && tab !== 'stage');
+let keyT = 0;
+function keyIn(e) {
+  if (e.isComposing || typing(e.target) || busy || !$('note').hidden) return; const c = e.code || e.key, k = keyOf(e), p = pairs().find(x => x.k === k), eat = () => { e.preventDefault(); e.stopImmediatePropagation(); };
+  const again = e.repeat || Midi.down.has(c), at = e.target && e.target.closest ? e.target.closest(POINT) : null, press = at && /^(Space|Enter|NumpadEnter)$/.test(c);
+  if (Midi.open && !p && e.metaKey && !MODS.test(c)) return; /* the Mac's own shortcuts */
+  if (Midi.open && (Midi.want || Midi.pairing || !p)) {
+    if (c === 'Tab' || press && !Midi.want) return; eat(); if (again) return; Midi.down.set(c, null);
+    if (/^(Audio|Media|Launch|Brightness|Unidentified|Volume)/.test(e.key) || !c) { Midi.fresh = null; Midi.seen = 'That was a volume or media key, and those can\'t be paired. If the pedal has a program of its own, set it to send Page Down.'; return drawMidi(); }
+    if (MODS.test(c)) { Midi.mod = k; return; } Midi.mod = null; return Midi.want ? learn(k) : c === 'Escape' && !p ? Midi.pairing ? pairMode(false) : openMidi() : show(k, p);
+  }
+  if (!p || tab === 'home' && !st.playing && press) return; eat(); if (again) return; Midi.down.set(c, p); const now = Date.now(); if (now - keyT < 50 && Midi.prev === k) return; keyT = now; Midi.prev = k; act(p.a, true, 'pedal');
+}
+function keyOut(e) {
+  const c = e.code || e.key; if (Midi.mod && Midi.mod === 'k:' + c) { const k = Midi.mod; Midi.mod = null; Midi.want ? learn(k) : show(k, pairs().find(x => x.k === k)); }
+  if (!Midi.down.has(c)) return; const p = Midi.down.get(c); Midi.down.delete(c); e.preventDefault(); e.stopImmediatePropagation(); if (p && p.a === 'drop') breakdown('pedal', false);
+}
+/* the devices that are plugged in, now and each time that changes */
+function devices() {
+  if (!Midi.access) return; const on = [...Midi.access.inputs.values()].filter(i => i.state !== 'disconnected'), names = on.map(i => i.name || 'MIDI device'), had = Midi.names;
+  for (const i of on) if (!i.onmidimessage) i.onmidimessage = e => heardMidi(e.data);
+  const gone = had.filter(n => !names.includes(n)), more = names.filter(n => !had.includes(n)); Midi.names = names; if (!gone.length && !more.length) return drawMidi();
+  if (gone.length) { breakdown('midi', false); Midi.last = {}; Midi.knob = {}; if (pairs().length) { Midi.lost = true; toast(`${gone.join(', ')} is unplugged. Plug it back in and it carries on.`); } } if (more.length) { if (Midi.lost) toast(`${more.join(', ')} is back.`); Midi.lost = false; }
+  drawMidi();
+}
+async function startMidi() {
+  Midi.why = '';
+  if (inside && HOME) { Midi.state = 'no'; Midi.why = 'claude'; return drawMidi(); } if (!navigator.requestMIDIAccess) { Midi.state = 'no'; Midi.why = phone ? 'ipad' : 'browser'; return drawMidi(); }
+  Midi.state = 'asking'; drawMidi();
+  try { Midi.access = await navigator.requestMIDIAccess({ sysex: false }); Midi.state = 'on'; pairs(); cfg.midi.on = true; saveCfg(); Midi.access.onstatechange = devices; Midi.names = []; Midi.lost = false; devices(); }
+  catch (e) { Midi.access = null; Midi.state = 'no'; Midi.why = e && /NotAllowed|Security/.test(e.name) ? 'denied' : 'failed'; drawMidi(); }
+}
+function stopMidi() {
+  breakdown('midi', false); if (Midi.access) { Midi.access.onstatechange = null; for (const i of Midi.access.inputs.values()) { i.onmidimessage = null; if (i.close) i.close(); } }
+  Object.assign(Midi, { access: null, state: 'off', why: '', names: [], last: {}, knob: {}, lost: false }); pairs(); cfg.midi.on = false; saveCfg(); draw();
+}
+/* on later visits it connects by itself, but only where the browser already has permission, so no question pops up */
+async function wakeMidi() {
+  if (!cfg.midi || !cfg.midi.on || !navigator.requestMIDIAccess || inside && HOME) return;
+  try { const p = await navigator.permissions.query({ name: 'midi' }); if (p.state === 'granted') await startMidi(); } catch (e) {}
+}
+function pairMode(on) { Midi.pairing = on; Midi.want = Midi.fresh = null; Midi.seen = ''; if (on) { Midi.open = true; setPlacing(false); setOrdering(false); breakdown('midi', false); tab = 'stage'; } draw(); }
+function openMidi() {
+  if (locked) return toast('Pedals and MIDI work while the screen is locked. Unlock it to change the pairings.');
+  Midi.open = !Midi.open; Midi.fresh = null; Midi.seen = ''; if (!Midi.open && Midi.pairing) return pairMode(false); drawMidi();
+}
+const WHY = {
+  claude: () => ['This claude.ai window does not let the app reach MIDI devices. For those, open the full app in Chrome on your Mac: ', homeLink()],
+  ipad: () => ['Browsers on iPads and iPhones have no MIDI. A pedal that types keys can still work here.'],
+  browser: () => ['This browser has no MIDI. For a MIDI device, open Count Four in Chrome on your Mac.'],
+  denied: () => ['The browser is blocking MIDI for this page. Click the icon beside the web address, allow MIDI devices, then try again.'],
+  failed: () => ['MIDI did not start. Close other music apps that use the device, then try again.'],
+};
+function drawMidi() {
+  const b = $('midi'), on = Midi.state === 'on', n = Midi.names; b.textContent = on && n.length ? n.length > 1 ? `MIDI: ${n.length} devices` : 'MIDI: ' + n[0] : 'Pedals, MIDI'; b.classList.toggle('live', on && !!n.length); b.classList.toggle('bad', Midi.lost); b.setAttribute('aria-expanded', String(Midi.open));
+  const B = $('midibar'); B.hidden = !Midi.open || locked; document.body.classList.toggle('pairing', Midi.pairing); markMidi(); if (B.hidden) return;
+  const row = (...k) => el('div', { className: 'row' }, ...k), M = [...pairs()], extra = a => el('button', { className: 'mp' + (Midi.want === a ? ' sel' : M.some(x => x.a === a) ? ' has' : ''), textContent: actName(a), 'data-act': a, onclick: () => choose1(a) });
+  const say = Midi.want ? (Midi.want.startsWith('vol:') ? 'Now turn the MIDI knob or slider for ' : 'Now press the pedal, pad or key for ') + actName(Midi.want) + '.' + (Midi.seen ? ' ' + Midi.seen : '') : Midi.seen || (Midi.pairing ? 'Tap a control on this page, then press what should work it.' : 'Press your pedal, pad or key now. What it sends shows here.');
+  const midi = on ? n.length ? ['MIDI connected: ' + n.join(', ') + '.'] : ['No MIDI device found. Plug it in and switch it on, and it shows here by itself.'] : Midi.state === 'asking' ? ['Your browser is asking about MIDI devices. Press Allow.'] : Midi.why ? WHY[Midi.why]() : ['Nothing shows when you press it? It may be a MIDI device.'];
+  B.replaceChildren(row(el('p', { id: 'midisay', role: 'status', textContent: say }), el('button', { id: 'midipair', className: Midi.pairing ? 'on' : '', textContent: Midi.pairing ? 'Done' : 'Pair a control on the page', onclick: () => pairMode(!Midi.pairing) }), el('button', { className: 'soft', id: 'midishut', textContent: 'Close', onclick: openMidi })),
+    Midi.fresh || Midi.pairing ? el('div', { className: 'row', id: 'midiuse' }, ...(Midi.fresh && Midi.fresh[0] === 'c' ? ['vol:@all'] : []).concat(START, 'sec:+', 'sec:-', ...(Midi.pairing ? [] : ['play', 'next', 'hold', 'drop'])).map(extra)) : null,
+    M.length ? el('div', { id: 'midilist' }, ...M.map(x => el('span', { className: 'pairing' }, el('small', { textContent: keyName(x.k) }), el('b', { textContent: actName(x.a) }),
+      x.k[0] === 'c' && x.a !== 'drop' && !x.a.startsWith('vol:') ? el('button', { className: x.each ? 'on' : '', ariaPressed: String(!!x.each), textContent: 'Needs two presses?', title: 'For a pedal that only works every second press', onclick: () => { x.each = !x.each; saveCfg(); Midi.seen = x.each ? `${actName(x.a)} now answers every press of a pedal that clicks on and off.` : `${actName(x.a)} is back to one press.`; drawMidi(); } }) : null,
+      el('button', { textContent: '×', ariaLabel: `Clear ${keyName(x.k)} from ${actName(x.a)}`, onclick: () => { cfg.midi.map = pairs().filter(y => y !== x); saveCfg(); drawMidi(); toast(`${actName(x.a)} is cleared.`, 'Undo', () => { pairs().push(x); saveCfg(); drawMidi(); }); } }))),
+      M.length > 1 ? el('button', { className: 'soft', id: 'midiclear', textContent: 'Clear all', onclick: () => { cfg.midi.map = []; saveCfg(); drawMidi(); toast('All pairings are cleared.', 'Undo', () => { cfg.midi.map = M; saveCfg(); drawMidi(); }); } }) : null) : null,
+    el('div', { className: 'row', id: 'midistate' }, el('span', { className: 'note' }, ...midi), on ? el('button', { className: 'soft', id: 'midioff', textContent: 'Turn MIDI off', onclick: stopMidi }) : Midi.state === 'asking' || Midi.why && !/denied|failed/.test(Midi.why) ? null : el('button', { id: 'midion', textContent: Midi.why ? 'Try again' : 'Connect MIDI', onclick: startMidi })));
+}
+/* while pairing, the controls on the stage show which are paired, and a tap picks one instead of working it */
+function markMidi() { const all = $('stage').querySelectorAll('button,input[type=range]'), M = pairs(); all.forEach(b => { const a = Midi.pairing ? actOf(b) : null; b.classList.toggle('mp', !!a); b.classList.toggle('has', !!a && M.some(x => x.a === a)); b.classList.toggle('sel', !!a && a === Midi.want); }); }
+function wireMidi() {
+  $('midi').onclick = openMidi; const S = $('stage');
+  const on = (t, take) => S.addEventListener(t, e => {
+    if (!Midi.pairing) return; const b = e.target.closest('button,input[type=range]'), a = b && actOf(b); if (!a) { if (b && take) { e.preventDefault(); e.stopPropagation(); toast('That one can\'t be paired.'); } return; }
+    const range = b.type === 'range'; if (range || t !== 'touchstart') { if (e.cancelable) e.preventDefault(); e.stopPropagation(); } if (range ? t === 'pointerdown' : take) { choose1(a); if (e.detail && document.activeElement) document.activeElement.blur(); }
+  }, { capture: true, passive: false });
+  /* the bar's own buttons lose focus after a mouse or a finger, so a pedal that sends Space or Enter can't press them again */
+  for (const n of ['midi', 'midibar']) $(n).addEventListener('click', e => { if (e.detail && document.activeElement) document.activeElement.blur(); });
+  addEventListener('keydown', keyIn, true); addEventListener('keyup', keyOut, true); addEventListener('blur', () => { Midi.down.clear(); Midi.mod = null; breakdown('pedal', false); });
+  addEventListener('mousedown', e => { if (Midi.open && e.button > 0) { Midi.fresh = null; Midi.seen = 'That was a mouse button, and those can\'t be paired. If the pedal has a program of its own, set it to send Page Down.'; drawMidi(); } });
+  on('pointerdown'); on('mousedown'); on('touchstart'); on('click', true);
+}
 /* Count Four: screens, storage and the link to the audio engine. */
 const $ = id => document.getElementById(id);
 const el = (tag, props, ...kids) => { const n = document.createElement(tag); for (const k in props || {}) { const v = props[k]; if (v == null || v === false) continue; if (k.startsWith('on')) n.addEventListener(k.slice(2), v); else if (k in n && k !== 'list') n[k] = v; else n.setAttribute(k, v === true ? '' : v); } n.append(...kids.filter(x => x != null)); return n; };
@@ -1335,8 +1524,8 @@ function frame() {
   put('tpos', clock(p / RATE)); put('ready', st.playing || !node || loadedId !== s.id ? (Date.now() - missAt < 8000 ? 'The sound dropped out for a moment' : '') : st.soon ? 'Loaded' : 'Loading…');
   const P = $('play'); P.textContent = st.playing ? 'Stop' : 'Play'; P.classList.toggle('stop', st.playing);
   $('loop').classList.toggle('on', !!st.loop); $('hold').classList.toggle('on', !!(st.hold || st.holdReq)); $('hold').textContent = st.hold ? 'Bring band back' : 'Hold on click'; $('pad').classList.toggle('on', !!st.pad); $('pad').textContent = st.pad && padKey ? 'Pad in ' + padKey : 'Pad';
-  for (const id of ['loop', 'hold', 'fade']) $(id).disabled = !st.playing;
-  $('end').classList.toggle('on', !!(st.end || st.fin)); $('end').disabled = !st.playing || st.pre != null || !!st.hold; $('drop').classList.toggle('on', !!st.bd); $('drop').disabled = !st.playing || !live(s).some(x => x.role === 'music' && isLow(x.name));
+  for (const id of ['loop', 'hold', 'fade']) $(id).disabled = !st.playing && !Midi.pairing;
+  $('end').classList.toggle('on', !!(st.end || st.fin)); $('end').disabled = !Midi.pairing && (!st.playing || st.pre != null || !!st.hold); $('drop').classList.toggle('on', !!st.bd); $('drop').disabled = !Midi.pairing && (!st.playing || !live(s).some(x => x.role === 'music' && isLow(x.name)));
   if (waiting.size && st.mixn >= mixN && !st.mixq) { waiting.clear(); $('mixer').querySelectorAll('.waiting').forEach(n => { n.classList.remove('waiting'); const y = n.querySelector('.say'); y.textContent = y.dataset.say; }); }
   { const b = $('jumps').children[i], x = S[i], f = st.playing && st.pre == null && !st.hold && x ? Math.max(0, Math.min(1, (st.bar - x.bar + st.beat / s.beats) / Math.max(1, end - x.bar))) : 0; if (b) b.style.setProperty('--done', (f * 100).toFixed(1) + '%'); }
   $('cancel').hidden = !(st.q && !st.hold);
@@ -1356,8 +1545,8 @@ function draw() {
   document.body.dataset.tab = tab; document.body.classList.toggle('locked', locked); $('lock').textContent = locked ? 'Unlock screen' : 'Lock screen'; $('lock').classList.toggle('on', locked);
   const c = $('outchip'); c.textContent = { practice: 'Practice: click in both sides', split: `Click ${cfg.swap ? 'right' : 'left'}, music ${cfg.swap ? 'left' : 'right'}`, multi: 'Interface: click on ' + outName(cfg.ears) }[cfg.out]; c.classList.toggle('bad', cfg.out === 'practice');
   if (tab !== 'stage') $('secrows').replaceChildren(); if (tab !== 'song') $('sections').replaceChildren();
-  if (tab === 'home') drawHome(); drawSet(); if (!cur()) return;
-  if (tab === 'stage') { drawStage(); drawMixer(); } if (tab === 'song') drawSong(); if (tab === 'sound') drawSound(); frame();
+  if (tab === 'home') drawHome(); drawSet(); if (!cur()) return; if (Midi.pairing && tab !== 'stage') { Midi.pairing = false; Midi.want = Midi.fresh = null; }
+  if (tab === 'stage') { drawStage(); drawMixer(); } if (tab === 'song') drawSong(); if (tab === 'sound') drawSound(); frame(); drawMidi();
 }
 function drawSet() {
   const S = set(); $('setpick').replaceChildren(...order().map(x => el('option', { value: x.id, textContent: x.name, selected: x === S })));
@@ -1457,21 +1646,28 @@ const isLow = n => /drum|perc|kick|snare|bass|cymbal|hat|tom|cajon|loop|beat|sha
 /* a stem switched on or off lands at once, or on the next bar line, as the player chose */
 const waiting = new Set(); let mixN = 0;
 function land(id) { const s = cur(); if (cfg.pads === 'bar' && st.playing && st.pre == null && !st.hold && node) { waiting.add(id); send({ t: 'mix', ...mixOf(s), on: 'bar', n: ++mixN }); } else { waiting.clear(); send({ t: 'mix', ...mixOf(s), on: 'now' }); } }
+function flipMute(x) { x.mute = !x.mute; saveSong(cur()); land(x.id); drawMixer(); drawWave(); }
+function flipSolo(x) { x.solo = !x.solo; saveSong(cur()); land(x.id); drawMixer(); drawWave(); }
+function flipEar(key) { const s = cur(); s[key] = (key === 'click' ? clickOn(s) : cueOn(s)) ? 'off' : 'on'; saveSong(s); sendMix(); drawMixer(); }
+/* Breakdown lasts while anything holds it: a finger, the B key or a MIDI pad */
+const holds = new Set(); function breakdown(who, on) { const was = holds.size > 0; on ? holds.add(who) : holds.delete(who); if (was !== holds.size > 0) send({ t: 'drop', on: !was }); }
+/* the next section, or back to the start of this one and then the one before */
+function nav(d) { const s = seen(), i = st.q ? st.q.i : secAt(s, st.playing ? st.bar : cueBar); if (d > 0 && step(s, i, 1) === i) return toast('This is the last section.'); jump(d > 0 ? step(s, i, 1) : st.playing && !st.q ? Math.max(0, i) : step(s, i, -1)); }
 function drawMixer() {
   const s = cur(), list = live(s), solo = list.some(x => x.solo && x.role === 'music'), busy = document.activeElement && document.activeElement.id;
   const ch = (id, name, c, on, say, label, press, sl, more, pk) => el('div', { className: 'ch' + (on ? '' : ' off') + (waiting.has(id) ? ' waiting' : ''), style: `--c:${c[0]};--p:${c[1]}` },
     el('button', { className: 'padb', id: 'p-' + id, ariaLabel: label, ariaPressed: String(!on), onclick: press }, pk != null ? el('i', { className: 'lv', 'data-pk': String(pk) }) : null, el('span', { className: 'tape', textContent: name }), el('span', { className: 'say', 'data-say': say, textContent: waiting.has(id) ? 'At the next bar' : say })), sl, more);
-  const own = (key, on) => () => { s[key] = on ? 'off' : 'on'; saveSong(s); sendMix(); drawMixer(); }, go = (text, id) => el('button', { className: 'mini', textContent: text, onclick: () => { tab = 'sound'; draw(); const n = $(id); if (n && n.scrollIntoView) n.scrollIntoView(); } }), mus = [], ear = [], sand = ['#efe3c4', '#4a4d4c'];
+  const go = (text, id) => el('button', { className: 'mini', textContent: text, onclick: () => { tab = 'sound'; draw(); const n = $(id); if (n && n.scrollIntoView) n.scrollIntoView(); } }), mus = [], ear = [], sand = ['#efe3c4', '#4a4d4c'];
   list.forEach((x, k) => {
     const music = x.role === 'music', on = !x.mute && !(music && solo && !x.solo);
-    (music ? mus : ear).push(ch(x.id, x.name, music ? hue(x, k) : sand, on, x.mute ? 'Muted' : music && solo ? x.solo ? 'Solo' : 'Quiet' : music ? 'On' : "On, band's ears only", 'Mute ' + x.name, () => { x.mute = !x.mute; saveSong(s); land(x.id); drawMixer(); drawWave(); },
+    (music ? mus : ear).push(ch(x.id, x.name, music ? hue(x, k) : sand, on, x.mute ? 'Muted' : music && solo ? x.solo ? 'Solo' : 'Quiet' : music ? 'On' : "On, band's ears only", 'Mute ' + x.name, () => flipMute(x),
       slider('v-' + x.id, x.name + ' level', x.gain, 2, v => { x.gain = v; saveSong(s); sendMix(); later('w', drawWave, 200); }),
-      music ? el('button', { className: 'mini' + (x.solo ? ' on' : ''), textContent: 'Solo', ariaLabel: 'Solo ' + x.name, ariaPressed: String(!!x.solo), onclick: () => { x.solo = !x.solo; saveSong(s); land(x.id); drawMixer(); drawWave(); } }) : el('span', { className: 'mini none' }), k));
+      music ? el('button', { className: 'mini' + (x.solo ? ' on' : ''), textContent: 'Solo', ariaLabel: 'Solo ' + x.name, ariaPressed: String(!!x.solo), onclick: () => flipSolo(x) }) : el('span', { className: 'mini none' }), k));
   });
   const ears = cfg.out === 'practice' ? 'On' : "On, band's ears only";
   $('mixer').replaceChildren(...mus, ...ear,
-    ch('click', 'Click', sand, clickOn(s), clickOn(s) ? cfg.afterCount ? ears : 'On for the count only' : 'Off', clickOn(s) ? 'Click is on' : 'Click is off', own('click', clickOn(s)), slider('v-click', 'Click level', cfg.click, 1, v => { cfg.click = v; saveCfg(); sendMix(); }), go('Click settings', 'clickset')),
-    ch('cue', 'Guide', sand, cueOn(s), cueOn(s) ? ears : 'Off', cueOn(s) ? 'Guide voice is on' : 'Guide voice is off', own('cue', cueOn(s)), slider('v-cue', 'Guide level', cfg.cue, 1.2, v => { cfg.cue = v; saveCfg(); sendMix(); }), go('Voice settings', 'voiceset')));
+    ch('click', 'Click', sand, clickOn(s), clickOn(s) ? cfg.afterCount ? ears : 'On for the count only' : 'Off', clickOn(s) ? 'Click is on' : 'Click is off', () => flipEar('click'), slider('v-click', 'Click level', cfg.click, 1, v => { cfg.click = v; saveCfg(); sendMix(); }), go('Click settings', 'clickset')),
+    ch('cue', 'Guide', sand, cueOn(s), cueOn(s) ? ears : 'Off', cueOn(s) ? 'Guide voice is on' : 'Guide voice is off', () => flipEar('cue'), slider('v-cue', 'Guide level', cfg.cue, 1.2, v => { cfg.cue = v; saveCfg(); sendMix(); }), go('Voice settings', 'voiceset')));
   $('mixer').classList.toggle('many', mus.length + ear.length > 8);
   $('allvol').replaceChildren(slider('v-all', 'All music level', cfg.master, 1.5, v => { cfg.master = v; saveCfg(); sendMix(); }));
   const b = busy && document.activeElement.id !== busy && $(busy); if (b && $('mixer').contains(b)) b.focus();
@@ -1757,18 +1953,19 @@ function readSetup(d) {
 
 /* ---------- wiring ---------- */
 function warn(t, f) { const a = $('alert'); a.hidden = !t; a.textContent = t; a.onclick = f || null; }
-function setLock() { locked = !locked; if (locked) { tab = 'stage'; if (cur()) { setPlacing(false); setOrdering(false); } } draw(); toast(locked ? 'Locked. The song list and mixer are off, and stop needs two presses.' : 'Unlocked.'); }
+function setLock() { locked = !locked; if (locked) { Midi.pairing = Midi.open = false; Midi.want = Midi.fresh = null; tab = 'stage'; if (cur()) { setPlacing(false); setOrdering(false); } } draw(); toast(locked ? 'Locked. The song list and mixer are off, and stop needs two presses.' : 'Unlocked.'); }
 function wire() {
   document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { tab = b.dataset.tab; draw(); });
   document.querySelectorAll('[data-when]').forEach(b => b.onclick = () => { cfg.when = b.dataset.when; saveCfg(); drawStage(); frame(); }); document.querySelectorAll('[data-pads]').forEach(b => b.onclick = () => { cfg.pads = b.dataset.pads; saveCfg(); drawStage(); frame(); });
   $('outchip').onclick = () => { if (!locked) { tab = 'sound'; draw(); } };
   $('play').onclick = toggle; $('loop').onclick = () => send({ t: 'loop', on: !st.loop }); $('hold').onclick = () => send({ t: 'hold', on: !(st.hold || st.holdReq) });
   $('end').onclick = () => send({ t: 'end', on: !st.end });
-  { let down = false; const drop = on => { if (on === down) return; down = on; send({ t: 'drop', on }); }; $('drop').onpointerdown = e => { if (!e.button) drop(true); }; for (const n of ['pointerup', 'pointercancel', 'blur']) addEventListener(n, () => drop(false)); $('drop').oncontextmenu = e => e.preventDefault();
-    addEventListener('keydown', e => { if (e.key.toLowerCase() === 'b' && !e.repeat && !e.metaKey && !e.ctrlKey && !e.altKey && !/^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName) && !$('drop').disabled) drop(true); }); addEventListener('keyup', e => { if (e.key.toLowerCase() === 'b') drop(false); }); }
+  { $('drop').onpointerdown = e => { if (!e.button) breakdown('touch', true); }; for (const n of ['pointerup', 'pointercancel', 'blur']) addEventListener(n, () => breakdown('touch', false)); addEventListener('blur', () => breakdown('key', false)); $('drop').oncontextmenu = e => e.preventDefault();
+    addEventListener('keydown', e => { if (e.key.toLowerCase() === 'b' && !e.repeat && !e.metaKey && !e.ctrlKey && !e.altKey && !/^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName) && !$('drop').disabled && !Midi.pairing) breakdown('key', true); }); addEventListener('keyup', e => { if (e.key.toLowerCase() === 'b') breakdown('key', false); }); }
+  wireMidi();
   $('fade').onclick = () => send({ t: 'fade', sec: 6 }); $('pad').onclick = () => pad(!st.pad); $('cancel').onclick = () => send({ t: 'unjump' }); $('lock').onclick = setLock;
   $('next').onclick = () => { const n = beside(1); n ? pick(n.id) : toast('That was the last song in this set list.'); };
-  $('setpick').onchange = e => { if (!choose(e.target.value)) drawSet(); };
+  $('setpick').onchange = e => { e.target.blur(); if (!choose(e.target.value)) drawSet(); };
   $('setedit').onclick = () => { tab = 'home'; draw(); }; $('newset').onclick = newSet; $('onstage').onclick = () => openStage(); $('find').oninput = drawLibrary;
   $('setname').oninput = e => { const S = set(); S.name = e.target.value.trim() || 'Set list'; saveCfg(); drawCards(); drawSet(); }; $('setname').onblur = e => { e.target.value = set().name; };
   $('setdate').onchange = e => { const S = set(), old = dayOf(S.date), d = dayOf(e.target.value); if (d && old && S.name === longDate(old)) S.name = longDate(d); S.date = d ? iso(d) : undefined; saveCfg(); draw(); };
@@ -1805,8 +2002,8 @@ function wire() {
   addEventListener('keydown', e => {
     if (e.metaKey || e.ctrlKey || e.altKey || busy || /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName) && e.target.type !== 'range') return;
     if (tab === 'home' && !st.playing) return; /* a pedal should not start a song while someone is planning */
-    const k = e.key, s = seen(), i = st.q ? st.q.i : secAt(s, st.playing ? st.bar : cueBar); let ok = true;
-    if (k === ' ' || k === 'Enter' && e.target === document.body) { if (e.repeat) return e.preventDefault(); toggle(); } else if (k === 'ArrowRight' || k === 'PageDown') jump(step(s, i, 1)); else if (k === 'ArrowLeft' || k === 'PageUp') jump(st.playing && !st.q ? Math.max(0, i) : step(s, i, -1));
+    const k = e.key; let ok = true;
+    if (k === ' ' || k === 'Enter' && e.target === document.body) { if (e.repeat) return e.preventDefault(); toggle(); } else if (k === 'ArrowRight' || k === 'PageDown') nav(1); else if (k === 'ArrowLeft' || k === 'PageUp') nav(-1);
     else if (/^[1-9]$/.test(k)) jump(+k - 1); else if (k === 'Escape') send({ t: 'unjump' }); else { const id = { l: 'loop', h: 'hold', f: 'fade', p: 'pad', n: 'next', e: 'end' }[k.toLowerCase()]; id && !e.repeat ? $(id).disabled || $(id).click() : ok = false; }
     if (ok) e.preventDefault();
   });
@@ -1829,7 +2026,7 @@ async function boot() {
   if (!sets.length) sets = [{ id: uid(), name: 'Sunday practice', ids: [...songs.keys()] }];
   const now = sets.find(s => s.date === today()); if (now && now.id !== cfg.set) { cfg.set = now.id; if (now.ids.length) cfg.song = now.ids[0]; }
   if (!sets.some(s => s.id === cfg.set)) cfg.set = sets[0].id; if (!songs.has(cfg.song)) cfg.song = set().ids[0] || songs.keys().next().value;
-  draw(); if (!DB.db || fail) toast('This browser is not letting the page keep files. Songs you add will be gone when it closes.');
+  draw(); wakeMidi(); if (!DB.db || fail) toast('This browser is not letting the page keep files. Songs you add will be gone when it closes.');
 }
 boot();
 }</script><script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');</script></body></html>
