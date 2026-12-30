@@ -1585,7 +1585,7 @@ let headX = 0, aimAt = null;
 const lineLen = s => Math.max(songLen(s), barPos(s, lastBar(s)));
 /* keep a label inside the part of the line that is on screen */
 function inView(n, x, w) { const b = $('strip'), W = b.clientWidth, a = b.scrollLeft; n.style.left = Math.max(a + 2, Math.min(a + W - w - 2, x - w / 2)).toFixed(1) + 'px'; }
-function headLabel(s, p) { const n = $('headt'); headX = $('line').clientWidth * pct(s, p) / 100; put('headt', stamp(recAt(s, p) / RATE)); inView(n, headX, 62); if (aimAt) aimLabel(); }
+function headLabel(s, p) { const n = $('headt'); headX = $('line').clientWidth * pct(s, p) / 100; put('headt', (st.playing ? stamp : fine)(recAt(s, p) / RATE)); inView(n, headX, 62); if (aimAt) aimLabel(); }
 function aimLabel() {
   const n = $('aimt'), W = $('line').clientWidth, b = $('strip'), x = aimAt.at * W; $('aim').style.left = x.toFixed(1) + 'px'; put('aimt', aimAt.text); $('aim').hidden = n.hidden = false;
   const w = n.offsetWidth || 62, lo = b.scrollLeft + 2, hi = b.scrollLeft + b.clientWidth - w - 2; let l = Math.max(lo, Math.min(hi, x - w / 2)); const h = Math.max(b.scrollLeft + 2, Math.min(b.scrollLeft + b.clientWidth - 64, headX - 31));
@@ -1596,7 +1596,7 @@ function aimOff() { aimAt = null; $('aim').hidden = $('aimt').hidden = true; }
 /* the spot under the mouse. While placing, also where a tap there will land, when that is somewhere else. */
 function aimMove(e) {
   if (dragging) return; const s = seen(), r = $('line').getBoundingClientRect(), at = (e.clientX - r.left) / r.width; if (!s || !(at >= 0 && at <= 1)) return aimOff();
-  const all = lineLen(s), sec = recAt(s, at * all) / RATE; let text = stamp(sec, all / RATE / r.width < .06 ? 2 : 1); if (reorderedSong(s)) text += ' in the recording';
+  const all = lineLen(s), sec = Math.round(recAt(s, at * all) / RATE * 100) / 100; let text = stamp(sec, all / RATE / r.width < .06 ? 2 : 1); if (reorderedSong(s)) text += ' in the recording';
   if (placing) { const c = cur(), raw = Math.max(0, Math.min(lastBar(c) - 1, lineBar(c, e.clientX))), to = barPos(c, st.playing ? lineNear(c, null, raw) : landing(c, null, raw)) / RATE; if (Math.abs(to - sec) > .06) text += ', tap goes to ' + fine(to); }
   aimAt = { at, text }; aimLabel();
 }
