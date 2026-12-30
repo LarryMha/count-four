@@ -145,10 +145,12 @@ header{padding:8px 12px}nav button{flex:1;padding:8px 4px}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
 /* MIDI */
 #midi{max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block;flex:none}#midi.live{box-shadow:inset 0 0 0 2px #7fc08a}#midi[aria-expanded=true]:not(.bad){background:var(--bg)}
-#midibar{background:var(--pan);border-top:1px solid var(--ln);padding:10px 16px;display:grid;gap:10px;flex:none;max-height:38vh;overflow:auto}#midibar[hidden]{display:none}#midibar p{margin:0;font-weight:600;flex:1 1 300px}#midibar a{color:var(--sand);font-weight:700;overflow-wrap:anywhere}#midibar .row{margin:0;align-items:center}
+#midibar{background:var(--pan);border-top:1px solid var(--ln);padding:8px 16px;display:grid;gap:7px;flex:none;max-height:38vh;overflow:auto}#midibar[hidden]{display:none}#midibar p{margin:0;font-weight:600;flex:1 1 300px}#midibar a{color:var(--sand);font-weight:700;overflow-wrap:anywhere}#midibar .row{margin:0;align-items:center}
 #midilist{display:flex;flex-wrap:wrap;gap:8px}.pairing{display:flex;align-items:center;gap:8px;background:var(--bg);border-radius:10px;padding:2px 2px 2px 12px}.pairing small{color:var(--mut);font-size:14px}.pairing button{min-height:40px;padding:4px 12px;font-size:14px;background:var(--pan2)}
 body.pairing .mp,#midibar .mp{outline:2px dashed #93a0ac;outline-offset:-2px;cursor:pointer}body.pairing .mp.has,#midibar .mp.has{outline:2px solid #7fc08a}body.pairing .mp.sel,#midibar .mp.sel{outline:4px solid var(--sand);outline-offset:-2px;animation:want 1s infinite alternate}@keyframes want{to{outline-color:#fff}}body.pairing #blocks .mp:not(.sel){outline:none}
 @media(max-width:1100px){#midi{max-width:120px}}
+#midibar .row{gap:8px}#midibar .row button{min-height:38px;padding:4px 12px;font-size:15px}#midistate button{min-height:32px!important;font-size:14px!important}.pairing button{min-height:34px}
+@media(pointer:coarse){#midibar .row button,#midistate button,.pairing button{min-height:44px!important}}
 </style></head><body>
 <header>
   <b class="brand">Count Four</b>
@@ -1129,14 +1131,14 @@ function heardMidi(d) {
 }
 /* what just came in, with what it does now or could do */
 function show(k, p) {
-  if (p) { Midi.fresh = null; Midi.seen = `That was ${keyName(k)}. It works ${actName(p.a)}.`; } else { Midi.fresh = k; const u = k[0] === 'k' && USUAL[k.slice(2)]; Midi.seen = `That was ${keyName(k)}. ` + (u ? `It already ${u}. To change that, choose what it should do.` : 'Choose what it should do.'); }
+  if (p) { Midi.fresh = null; Midi.seen = `That was ${keyName(k)}, paired with ${actName(p.a)}.`; } else { Midi.fresh = k; const u = k[0] === 'k' && USUAL[k.slice(2)]; Midi.seen = `That was ${keyName(k)}. ` + (u ? `It already ${u}. To change that, choose what it should do.` : 'Choose what it should do.'); }
   drawMidi();
 }
 function choose1(a) { if (Midi.fresh && !Midi.want) { Midi.want = a; return learn(Midi.fresh); } Midi.want = Midi.want === a ? null : a; Midi.seen = ''; drawMidi(); }
 function learn(k) {
   const a = Midi.want, t = k[0]; Midi.fresh = null; if (a.startsWith('vol:') && t !== 'c') { Midi.seen = `That was ${keyName(k)}, and a level needs a MIDI knob or slider.`; return drawMidi(); }
   const M = pairs(), old = M.find(x => x.k === k && x.a !== a), before = M.map(x => ({ ...x })); cfg.midi.map = M.filter(x => x.k !== k && (x.a !== a || (x.k[0] === 'k') !== (t === 'k'))); cfg.midi.map.push({ k, a }); saveCfg(); delete Midi.knob[k];
-  Midi.want = null; Midi.seen = `${keyName(k)} now works ${actName(a)}. ` + (Midi.pairing ? 'Tap another control, or press Done.' : 'Press it to try.'); if (old) toast(`${keyName(k)} worked ${actName(old.a)} before.`, 'Undo', () => { cfg.midi.map = before; saveCfg(); drawMidi(); }); drawMidi();
+  Midi.want = null; Midi.seen = `${keyName(k)} is paired with ${actName(a)}. ` + (Midi.pairing ? 'Tap another control, or press Done.' : 'Press it to try.'); if (old) toast(`${keyName(k)} was paired with ${actName(old.a)} before.`, 'Undo', () => { cfg.midi.map = before; saveCfg(); drawMidi(); }); drawMidi();
 }
 /* A pedal that types keys. A pairing wins over whatever the page would do with that key; text boxes stay normal. */
 const MODS = /^(Shift|Control|Alt|Meta)(Left|Right)?$/, POINT = 'button,a,label,input';
@@ -1200,13 +1202,13 @@ function drawMidi() {
   const row = (...k) => el('div', { className: 'row' }, ...k), M = [...pairs()], extra = a => el('button', { className: 'mp' + (Midi.want === a ? ' sel' : M.some(x => x.a === a) ? ' has' : ''), textContent: actName(a), 'data-act': a, onclick: () => choose1(a) });
   const say = Midi.want ? (Midi.want.startsWith('vol:') ? 'Now turn the MIDI knob or slider for ' : 'Now press the pedal, pad or key for ') + actName(Midi.want) + '.' + (Midi.seen ? ' ' + Midi.seen : '') : Midi.seen || (Midi.pairing ? 'Tap a control on this page, then press what should work it.' : 'Press your pedal, pad or key now. What it sends shows here.');
   const midi = on ? n.length ? ['MIDI connected: ' + n.join(', ') + '.'] : ['No MIDI device found. Plug it in and switch it on, and it shows here by itself.'] : Midi.state === 'asking' ? ['Your browser is asking about MIDI devices. Press Allow.'] : Midi.why ? WHY[Midi.why]() : ['Nothing shows when you press it? It may be a MIDI device.'];
-  B.replaceChildren(row(el('p', { id: 'midisay', role: 'status', textContent: say }), el('button', { id: 'midipair', className: Midi.pairing ? 'on' : '', textContent: Midi.pairing ? 'Done' : 'Pair a control on the page', onclick: () => pairMode(!Midi.pairing) }), el('button', { className: 'soft', id: 'midishut', textContent: 'Close', onclick: openMidi })),
+  B.replaceChildren(...[row(el('p', { id: 'midisay', role: 'status', textContent: say }), el('button', { id: 'midipair', className: Midi.pairing ? 'on' : '', textContent: Midi.pairing ? 'Done' : 'Pair a control on the page', onclick: () => pairMode(!Midi.pairing) }), el('button', { className: 'soft', id: 'midishut', textContent: 'Close', onclick: openMidi })),
     Midi.fresh || Midi.pairing ? el('div', { className: 'row', id: 'midiuse' }, ...(Midi.fresh && Midi.fresh[0] === 'c' ? ['vol:@all'] : []).concat(START, 'sec:+', 'sec:-', ...(Midi.pairing ? [] : ['play', 'next', 'hold', 'drop'])).map(extra)) : null,
     M.length ? el('div', { id: 'midilist' }, ...M.map(x => el('span', { className: 'pairing' }, el('small', { textContent: keyName(x.k) }), el('b', { textContent: actName(x.a) }),
       x.k[0] === 'c' && x.a !== 'drop' && !x.a.startsWith('vol:') ? el('button', { className: x.each ? 'on' : '', ariaPressed: String(!!x.each), textContent: 'Needs two presses?', title: 'For a pedal that only works every second press', onclick: () => { x.each = !x.each; saveCfg(); Midi.seen = x.each ? `${actName(x.a)} now answers every press of a pedal that clicks on and off.` : `${actName(x.a)} is back to one press.`; drawMidi(); } }) : null,
       el('button', { textContent: '×', ariaLabel: `Clear ${keyName(x.k)} from ${actName(x.a)}`, onclick: () => { cfg.midi.map = pairs().filter(y => y !== x); saveCfg(); drawMidi(); toast(`${actName(x.a)} is cleared.`, 'Undo', () => { pairs().push(x); saveCfg(); drawMidi(); }); } }))),
       M.length > 1 ? el('button', { className: 'soft', id: 'midiclear', textContent: 'Clear all', onclick: () => { cfg.midi.map = []; saveCfg(); drawMidi(); toast('All pairings are cleared.', 'Undo', () => { cfg.midi.map = M; saveCfg(); drawMidi(); }); } }) : null) : null,
-    el('div', { className: 'row', id: 'midistate' }, el('span', { className: 'note' }, ...midi), on ? el('button', { className: 'soft', id: 'midioff', textContent: 'Turn MIDI off', onclick: stopMidi }) : Midi.state === 'asking' || Midi.why && !/denied|failed/.test(Midi.why) ? null : el('button', { id: 'midion', textContent: Midi.why ? 'Try again' : 'Connect MIDI', onclick: startMidi })));
+    el('div', { className: 'row', id: 'midistate' }, el('span', { className: 'note' }, ...midi), on ? el('button', { className: 'soft', id: 'midioff', textContent: 'Turn MIDI off', onclick: stopMidi }) : Midi.state === 'asking' || Midi.why && !/denied|failed/.test(Midi.why) ? null : el('button', { id: 'midion', textContent: Midi.why ? 'Try again' : 'Connect MIDI', onclick: startMidi }))].filter(Boolean));
 }
 /* while pairing, the controls on the stage show which are paired, and a tap picks one instead of working it */
 function markMidi() { const all = $('stage').querySelectorAll('button,input[type=range]'), M = pairs(); all.forEach(b => { const a = Midi.pairing ? actOf(b) : null; b.classList.toggle('mp', !!a); b.classList.toggle('has', !!a && M.some(x => x.a === a)); b.classList.toggle('sel', !!a && a === Midi.want); }); }
