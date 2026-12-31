@@ -128,7 +128,7 @@ body.placing #line{min-height:calc(var(--h) + 24px + var(--r));cursor:pointer}bo
 .saves{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.saves>div{display:grid;gap:8px;align-content:start}
 .xrow{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr) 128px 88px;gap:6px;margin-bottom:6px;align-items:center}
 .xrow button{padding:0;font-size:15px}
-.keys{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px;margin:12px 0}.keys button{display:flex;flex-direction:column;align-items:center;gap:1px;min-height:58px;padding:6px}.keys b{font-size:20px}.keys small{font-size:13px;opacity:.85}
+.keygrid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin:14px 0}.keygrid button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:56px;padding:4px 2px}.keygrid .own{grid-column:1/-1;min-height:48px;flex-direction:row;gap:8px}.keygrid b{font-size:19px}.keygrid small{font-size:12px;opacity:.85;white-space:nowrap}
 #sound{padding-inline:max(16px,calc(50% - 440px))}
 #sound section{display:grid;gap:12px;margin-bottom:28px}
 .modes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
@@ -2210,11 +2210,11 @@ function askKey(s) {
   if (st.playing) return toast('Stop the song first, then change its key.'); if (!live(s).length) return toast('Add stems to this song first.'); if (s.shift && !tuned(s)) return makeKey(s, s.shift);
   const now = tuned(s) ? s.shift : 0, L = live(s).filter(x => x.role === 'music'), still = L.filter(x => !moves(x)).map(x => x.name), n = $('note'), shut = () => { n.hidden = true; };
   if (!L.some(moves)) return note('No stem moves with the key', 'Every stem of this song is set to stay put. On the Song page, under Stems, choose which ones move with the key.');
-  const grid = () => Array.from({ length: 13 }, (_, i) => 6 - i).map(k => el('button', { className: k === now ? 'on' : 'soft', 'data-shift': k, onclick: () => { shut(); if (k !== now) makeKey(s, k); } }, el('b', { textContent: keyUp(s.key, k) }), el('small', { textContent: stepsSaid(k) })));
-  const G = el('div', { className: 'keys' }, ...grid());
+  const grid = () => [1, 2, 3, 4, 5, 6, 0, -1, -2, -3, -4, -5, -6].map(k => el('button', { className: (k === now ? 'on' : 'soft') + (k ? '' : ' own'), 'data-shift': k, onclick: () => { shut(); if (k !== now) makeKey(s, k); } }, el('b', { textContent: keyUp(s.key, k) }), el('small', { textContent: stepsSaid(k) })));
+  const G = el('div', { className: 'keygrid' }, ...grid());
   n.firstElementChild.replaceChildren(el('h2', { textContent: 'Change key: ' + s.title }), el('label', { className: 'row' }, 'The recording is in', pickOne('k-own', KEYS.map(k => [k, k]), s.key, v => { s.key = v; saveSong(s); G.replaceChildren(...grid()); draw(); })), G,
-    el('p', { textContent: (L.length === 1 && !still.length ? 'This song is one recording, so its drums move too. Split it into stems first if you want the drums to stay as they are.' : (still.length ? still.join(', ') + (still.length === 1 ? ' stays' : ' stay') + ' as recorded. ' : '') + 'The click and the guide voice stay the same.') + ' The speed does not change.' }), el('p', { className: 'note', textContent: 'Up to 3 steps sounds most natural. The recording is kept, so you can always go back.' }), el('div', { className: 'row' }, el('button', { className: 'soft', textContent: 'Close', onclick: shut })));
-  n.hidden = false; (n.querySelector('.keys .on') || G.firstChild).focus();
+    el('p', { textContent: (L.length === 1 && !still.length ? 'This song is one recording, so its drums move too. Split it into stems first if you want the drums to stay as they are.' : (still.length ? 'Kept as recorded: ' + still.join(', ') + '. ' : '') + 'The click and the guide voice stay the same.') + ' The speed does not change.' }), el('p', { className: 'note', textContent: 'Up to 3 steps sounds most natural. The recording is kept, so you can always go back.' }), el('div', { className: 'row' }, el('button', { className: 'soft', textContent: 'Close', onclick: shut })));
+  n.hidden = false; (n.querySelector('.keygrid .on') || G.firstChild).focus();
 }
 /* one stem, piece by piece, in a worker of its own where the browser allows one */
 function moveStem(s, x, n, tid, job, tick) {
