@@ -309,7 +309,7 @@ body.pairing .mp,#midibar .mp{outline:2px dashed #93a0ac;outline-offset:-2px;cur
     <p>Set the tempo first if the click is off, because sections follow the bars.</p>
     <h2>Change a song's key</h2>
     <p>On the Stage page, press Key, then the key you want. The song keeps its speed, its sections and its length. Drums, the click and the guide voice stay as they are. Count Four makes a moved copy of the other stems once, which takes a little while, and after that the new key is ready at any time, also without internet.</p>
-    <p>The recording is kept, so you can go back to the first key at once. Up to 3 steps sounds most natural. If the key that is shown is not the song's real key, choose the right one under The recording is in. On the Song page, under Stems, you choose which stems move with the key.</p>
+    <p>The recording is kept, so you can go back to the first key at once. Singers keep their own tone, so they do not turn squeaky or heavy. Up to 3 steps still sounds most natural, and a song that is split into stems sounds better than one full recording. If the key that is shown is not the song's real key, choose the right one under The recording is in. On the Song page, under Stems, you choose which stems move with the key.</p>
     <p>The saved WAV and the saved stems come out in the new key. A song or set list you send to another device takes its key along, and that device makes the moved copy when you bring it in.</p>
     <h2>If the click seems to go missing</h2>
     <p>The bars on the Stage page light up on each beat. A filled bar means the click really sounded, and an outline means it did not. The line below counts the clicks since you pressed Play, and says when the band or all the sound dropped out.</p>
@@ -841,16 +841,17 @@ const e = new C(); return { e, tick: n => { currentTime += n / sampleRate; } }; 
 /* Count Four key changer. Moves a stem up or down by p (2 to the power semitones / 12) at the same length.
    A phase vocoder: the sound is stretched by p in overlapping windows, then read back p times as fast. Both sides turn together,
    so the stereo picture stays, and every harmonic keeps its shape. New notes start from their own phase, so attacks stay firm.
-   For voices the tone colour (formants) is held in place, so a singer does not turn into a chipmunk or a giant.
+   For voices and full recordings the tone colour (formants) is held in place, so a singer does not turn into a chipmunk or a giant.
+   A voice is also cut where its wave joins best, so the pulses of the throat stay whole and it does not turn hoarse.
    Feed it one-second pieces and it hands back one-second pieces, half as loud, to leave room above. */
 class Shifter {
   constructor(p, ch, len, kind) {
-    const N = this.N = kind === 'bass' ? 8192 : 4096, H = N / 2; this.p = p; this.ch = ch; this.len = len; this.voice = kind === 'voice'; this.Hs = N / 8;
+    const near = this.near = kind === 'voice' || kind === 'mix', N = this.N = kind === 'bass' ? 8192 : kind === 'voice' ? 2048 : 4096, H = N / 2; this.reach = kind === 'voice' ? 300 : 0; this.ease = .12; this.mix = kind === 'mix'; this.p = p; this.ch = ch; this.len = len; this.Hs = N / 8;
     this.cos = new Float64Array(H); this.sin = new Float64Array(H); this.win = new Float64Array(N); this.rev = new Uint16Array(N); const bits = Math.log2(N);
     for (let i = 0; i < H; i++) { this.cos[i] = Math.cos(2 * Math.PI * i / N); this.sin[i] = Math.sin(2 * Math.PI * i / N); }
     for (let i = 0; i < N; i++) { this.win[i] = .5 - .5 * Math.cos(2 * Math.PI * i / N); let r = 0; for (let b = 0; b < bits; b++) if (i >> b & 1) r |= 1 << (bits - 1 - b); this.rev[i] = r; }
     const f = () => new Float64Array(H + 1); this.re = new Float64Array(N); this.im = new Float64Array(N); this.tr = new Float64Array(N); this.ti = new Float64Array(N);
-    this.cur = [f(), f(), f(), f()]; this.old = [f(), f(), f(), f()]; this.m = f(); this.mo = f(); this.th = f(); this.tn = f(); this.gain = null; this.pk = new Int32Array(H + 1);
+    this.cur = [f(), f(), f(), f()]; this.old = [f(), f(), f(), f()]; this.m = f(); this.mo = f(); this.th = f(); this.tn = f(); this.gain = null; this.pk = new Int32Array(H + 1); this.mid = new Float32Array(N * 2 + 2048);
     this.inp = [new Float32Array(1 << 17), new Float32Array(1 << 17)]; this.a = 0; this.b = 0; /* input held: samples a to b */
     this.ola = [new Float64Array(1 << 17), new Float64Array(1 << 17)]; this.oa = -N; /* stretched sound held from here */
     this.k = -8; this.ta = null; this.n = 0; this.out = []; this.piece = null; this.fill = 0;
@@ -868,12 +869,20 @@ class Shifter {
   }
   finish() { const z = this.N * 3; for (let g = 0; this.n < this.len && g < 1e4; g++) { this.room(z); const at = this.b - this.a; for (const x of this.inp) x.fill(0, at, at + z); this.b += z; this.work(true); } const o = this.out; this.out = []; return o; }
   room(w) { // forget input that no window will need again
-    const keep = this.ta == null ? this.a : Math.max(this.a, Math.min(this.b, this.ta - this.N)); if (keep > this.a) { for (const x of this.inp) x.copyWithin(0, keep - this.a, this.b - this.a); this.a = keep; }
+    const keep = this.ta == null ? this.a : Math.max(this.a, Math.min(this.b, this.ta - this.N - 1024)); if (keep > this.a) { for (const x of this.inp) x.copyWithin(0, keep - this.a, this.b - this.a); this.a = keep; }
     while (this.b - this.a + w > this.inp[0].length) this.inp = this.inp.map(x => { const y = new Float32Array(x.length * 2); y.set(x); return y; });
   }
-  work() { while (this.n < this.len) { const ta = Math.round(this.k * this.Hs / this.p); if (ta + this.N / 2 > this.b) return; this.frame(ta); this.k++; this.pull(); } }
+  work() { while (this.n < this.len) { const ta = Math.round(this.k * this.Hs / this.p); if (ta + this.N / 2 + (this.near ? this.reach + this.Hs + 16 : 0) > this.b) return; this.frame(ta); this.k++; this.pull(); } }
+  /* Take the window from where the wave carries on best from the last one: a voice then keeps the shape of its pulses. */
+  best(ta) {
+    if (this.ta == null || !this.reach) return ta; const x = this.mid, D = this.reach, w = this.N >> 1, from = this.ta + this.Hs, lo = Math.min(from, ta - D) - w / 2 - 8, hi = Math.max(from, ta + D) + w / 2 + 8, n = hi - lo; if (lo < this.a || hi > this.b || from === ta) return ta;
+    const [L, R] = this.inp, o = lo - this.a, two = this.ch === 2; let e = 0; for (let i = 0; i < n; i++) { const v = x[i] = two ? L[o + i] + R[o + i] : L[o + i]; e += v * v; } if (e < 1e-6 * n) return ta;
+    const c = from - lo - w / 2, score = (d, st) => { const s = ta + d - lo - w / 2; let ab = 0, bb = 1e-9; for (let i = 0; i < w; i += st) { const b = x[s + i]; ab += x[c + i] * b; bb += b * b; } return ab / Math.sqrt(bb); };
+    let top = -Infinity, at = 0; for (let d = -D; d <= D; d += 6) { const v = score(d, 6) * (1 - .1 * Math.abs(d) / D); if (v > top) { top = v; at = d; } }
+    top = -Infinity; let bestAt = at; for (let d = Math.max(-D, at - 6); d <= Math.min(D, at + 6); d++) { const v = score(d, 3); if (v > top) { top = v; bestAt = d; } } return ta + bestAt;
+  }
   frame(ta) {
-    const { N, win, rev, re, im, tr, ti, m, mo, th, tn, pk, ola } = this, H = N / 2, p = this.p, [L, R] = this.inp, at = ta - H - this.a, two = this.ch === 2; let loud = 0;
+    if (this.near) return this.frameNear(this.best(ta)); const { N, win, rev, re, im, tr, ti, m, mo, th, tn, pk, ola } = this, H = N / 2, p = this.p, [L, R] = this.inp, at = ta - H - this.a, two = this.ch === 2; let loud = 0;
     for (let i = 0; i < N; i++) { const q = at + i, w = win[i], x = q >= 0 && q + this.a >= 0 ? L[q] : 0, y = two && q >= 0 && q + this.a >= 0 ? R[q] : 0, j = rev[i]; re[j] = x * w; im[j] = y * w; const e = Math.abs(x) + Math.abs(y); if (e > loud) loud = e; }
     const Ha = this.ta == null ? 0 : ta - this.ta; this.ta = ta; const us = this.k * this.Hs - H; this.space(us + N);
     if (loud < 2e-5) { this.old.forEach(x => x.fill(0)); mo.fill(0); th.fill(0); return; }
@@ -891,18 +900,45 @@ class Shifter {
       for (let j = from; j <= to; j++) { let a = lr[j], b = li[j]; plr[j] = a; pli[j] = b; lr[j] = a * c - b * s; li[j] = a * s + b * c; if (two) { a = rr[j]; b = ri[j]; prr[j] = a; pri[j] = b; rr[j] = a * c - b * s; ri[j] = a * s + b * c; } } from = to + 1;
     }
     this.m = mo; this.mo = m; this.th = tn; this.tn = th;
-    if (this.voice) { const g = this.colour(m); for (let j = 0; j <= H; j++) { lr[j] *= g[j]; li[j] *= g[j]; if (two) { rr[j] *= g[j]; ri[j] *= g[j]; } } }
     for (let k = 0; k <= H; k++) { const a = lr[k], b = li[k], c = two ? rr[k] : 0, d = two ? ri[k] : 0, j = rev[k]; tr[j] = a - d; ti[j] = b + c; if (k && k < H) { const q = rev[N - k]; tr[q] = a + d; ti[q] = c - b; } }
     this.fft(tr, ti, 1); const o = us - this.oa, g = 1 / (3 * N); for (let i = 0; i < N; i++) { const w = win[i] * g; ola[0][o + i] += tr[i] * w; if (two) ola[1][o + i] += ti[i] * w; }
   }
-  /* the smooth outline of the spectrum, and what to multiply by so that it stays put when everything is read p times as fast */
-  colour(m) {
-    const { N, rev, tr, ti, p } = this, H = N / 2, g = this.gain || (this.gain = new Float64Array(H + 1)), E = this.env || (this.env = new Float64Array(H + 1)); let top = 0; for (let k = 0; k <= H; k++) if (m[k] > top) top = m[k];
-    for (let k = 0; k <= H; k++) { const v = .5 * Math.log(m[k] + top * 1e-8 + 1e-20); tr[rev[k]] = v; ti[rev[k]] = 0; if (k && k < H) { tr[rev[N - k]] = v; ti[rev[N - k]] = 0; } }
-    this.fft(tr, ti, 1); const Q = 72, c = this.cep || (this.cep = new Float64Array(Q)); for (let q = 0; q < Q; q++) c[q] = tr[q] / N * (q ? 2 : 1) * (.5 + .5 * Math.cos(Math.PI * q / Q));
-    tr.fill(0); ti.fill(0); for (let q = 0; q < Q; q++) tr[rev[q]] = c[q]; this.fft(tr, ti, -1); for (let k = 0; k <= H; k++) E[k] = tr[k];
-    for (let k = 0; k <= H; k++) { const x = k * p, i = Math.floor(x), f = x - i, v = i >= H ? E[H] : E[i] + (E[i + 1] - E[i]) * f; g[k] = Math.exp(Math.max(-2.3, Math.min(1.4, v - E[k]))); }
-    let was = 0, is = 0; for (let k = 0; k <= H; k++) { was += m[k]; is += m[k] * g[k] * g[k]; } const s = is > 0 ? Math.max(.6, Math.min(2, Math.sqrt(was / is))) : 1; for (let k = 0; k <= H; k++) g[k] *= s; return g; /* as loud as it was */
+  load(at, re, im) { const { N, win, rev } = this, [L, R] = this.inp, two = this.ch === 2; let loud = 0; for (let i = 0; i < N; i++) { const q = at + i, w = win[i], ok = q >= 0 && q + this.a >= 0, x = ok ? L[q] : 0, y = two && ok ? R[q] : 0, j = rev[i]; re[j] = x * w; im[j] = y * w; const e = Math.abs(x) + Math.abs(y); if (e > loud) loud = e; } return loud; }
+  frameNear(ta) {
+    const { N, rev, re, im, tr, ti, m, mo, th, tn, pk, ola, win } = this, H = N / 2, two = this.ch === 2, [lr, li, rr, ri] = this.cur, [cr, ci, dr, di] = this.old, was = this.ta;
+    const us = this.k * this.Hs - H; this.space(us + N); const loud = this.load(ta - H - this.a, re, im); this.ta = ta; if (loud < 2e-5) { mo.fill(0); th.fill(0); return; } this.fft(re, im, -1);
+    let top = 0; for (let k = 0; k <= H; k++) { const q = (N - k) & (N - 1), a = re[k], b = im[k], c = re[q], d = im[q]; lr[k] = (a + c) / 2; li[k] = (b - d) / 2; if (two) { rr[k] = (b + d) / 2; ri[k] = (c - a) / 2; } const e = m[k] = lr[k] * lr[k] + li[k] * li[k] + (two ? rr[k] * rr[k] + ri[k] * ri[k] : 0); if (e > top) top = e; }
+    /* the window that would have come next, had nothing been stretched: every partial has to join on to it */
+    const join = was != null && mo[1] >= 0 && this.lit; if (join) { this.load(was + this.Hs - H - this.a, re, im); this.fft(re, im, -1); for (let k = 0; k <= H; k++) { const q = (N - k) & (N - 1), a = re[k], b = im[k], c = re[q], d = im[q]; cr[k] = (a + c) / 2; ci[k] = (b - d) / 2; if (two) { dr[k] = (b + d) / 2; di[k] = (c - a) / 2; } } }
+    this.lit = true; let n = 0; const floor = top * 1e-12; for (let k = 1; k < H; k++) { const e = m[k]; if (e > floor && e >= m[k - 1] && e > m[k + 1] && (k < 2 || e >= m[k - 2]) && (k > H - 2 || e > m[k + 2])) pk[n++] = k; }
+    const TAU = 2 * Math.PI, step = this.ease; let from = 0; tn.fill(0);
+    for (let i = 0; i < n; i++) {
+      const k = pk[i]; let turn = 0;
+      if (join && m[k] < mo[k] * 2.2) { turn = th[k] + Math.atan2(ci[k] * lr[k] - cr[k] * li[k] + (two ? di[k] * rr[k] - dr[k] * ri[k] : 0), cr[k] * lr[k] + ci[k] * li[k] + (two ? dr[k] * rr[k] + di[k] * ri[k] : 0)); turn -= TAU * Math.round(turn / TAU); turn = Math.abs(turn) < step ? 0 : turn - Math.sign(turn) * step; }
+      let to = H; if (i + 1 < n) { const z = pk[i + 1]; let low = Infinity; to = k; for (let j = k + 1; j < z; j++) if (m[j] < low) { low = m[j]; to = j; } }
+      const c = Math.cos(turn), s = Math.sin(turn); for (let j = from; j <= to; j++) { tn[j] = turn; if (turn) { let a = lr[j], b = li[j]; lr[j] = a * c - b * s; li[j] = a * s + b * c; if (two) { a = rr[j]; b = ri[j]; rr[j] = a * c - b * s; ri[j] = a * s + b * c; } } } from = to + 1;
+    }
+    this.m = mo; this.mo = m; this.th = tn; this.tn = th;
+    const g = this.hold(m, pk, n); for (let j = 0; j <= H; j++) { lr[j] *= g[j]; li[j] *= g[j]; if (two) { rr[j] *= g[j]; ri[j] *= g[j]; } }
+    for (let k = 0; k <= H; k++) { const a = lr[k], b = li[k], c = two ? rr[k] : 0, d = two ? ri[k] : 0, j = rev[k]; tr[j] = a - d; ti[j] = b + c; if (k && k < H) { const q = rev[N - k]; tr[q] = a + d; ti[q] = c - b; } }
+    this.fft(tr, ti, 1); const o = us - this.oa, z = 1 / (3 * N); for (let i = 0; i < N; i++) { const w = win[i] * z; ola[0][o + i] += tr[i] * w; if (two) ola[1][o + i] += ti[i] * w; }
+  }
+  /* how far apart the harmonics stand, in bins: from the strongest repeat in the log spectrum */
+  apart(m) {
+    const { N, rev, tr, ti } = this, H = N / 2; let top = 0; for (let k = 0; k <= H; k++) if (m[k] > top) top = m[k]; const e0 = top * 1e-5 + 1e-20, cut = Math.round(5000 / 48000 * N);
+    tr.fill(0); ti.fill(0); let av = 0; for (let k = 0; k <= cut; k++) av += Math.log(m[k] + e0); av /= cut + 1; for (let k = 0; k <= cut; k++) { const v = (Math.log(m[k] + e0) - av) * (.5 + .5 * Math.cos(Math.PI * k / cut)); tr[rev[k]] = v; if (k) tr[rev[N - k]] = v; }
+    this.fft(tr, ti, 1); let best = 0, at = 0; for (let q = 48; q < Math.min(H, 640); q++) { const v = tr[q]; if (v > best && v >= tr[q - 1] && v >= tr[q + 1]) { best = v; at = q; } } return best > .12 * tr[0] && at ? N / at : 0;
+  }
+  /* the tone colour is a line drawn over the tops of the harmonics; the gain puts that line back where it was */
+  hold(m, pk, n) {
+    const { N, p } = this, H = N / 2, hz = N / 48000, g = this.gain || (this.gain = new Float64Array(H + 1)), E = this.env || (this.env = new Float64Array(H + 1)), G = this.lg || (this.lg = new Float64Array(H + 1));
+    let gap = this.apart(m); if (this.mix) gap = gap ? Math.max(140 * hz, Math.min(400 * hz, gap)) : 350 * hz; if (!gap) gap = this.gapWas || 200 * hz; else if (!this.mix) this.gapWas = gap; const half = Math.max(1.5, gap * .7); let top = 0; for (let k = 0; k <= H; k++) if (m[k] > top) top = m[k]; const lowest = Math.log(top * 1e-9 + 1e-20);
+    let last = 0, lv = lowest, first = true; const line = (to, v) => { if (first) { for (let k = 0; k <= to; k++) E[k] = v; first = false; } else for (let k = last; k <= to; k++) E[k] = lv + (v - lv) * (k - last) / (to - last || 1); last = to; lv = v; };
+    for (let i = 0; i < n; i++) { const k = pk[i]; let v = m[k]; let ok = true; for (let j = i - 1; j >= 0 && k - pk[j] < half; j--) if (m[pk[j]] >= v) { ok = false; break; } for (let j = i + 1; ok && j < n && pk[j] - k < half; j++) if (m[pk[j]] > v) ok = false; if (!ok) continue; const a = Math.log(m[k - 1] + 1e-20), b = Math.log(v + 1e-20), c = Math.log(m[k + 1] + 1e-20), d = a - 2 * b + c; line(k, Math.max(lowest, d < -1e-9 ? b - (a - c) * (a - c) / (8 * d) : b)); }
+    for (let k = last; k <= H; k++) E[k] = lv;
+    const lo = this.mix ? 130 * hz : 0, hi = this.mix ? 300 * hz : 1; let was = 0, is = 0;
+    for (let k = 0; k <= H; k++) { const x = k * p, i = Math.floor(x), v = i >= H ? E[H] : E[i] + (E[i + 1] - E[i]) * (x - i); let q = Math.max(-2, Math.min(1.9, (v - E[k]) / 2)); if (k < hi) q *= Math.max(0, (k - lo) / (hi - lo)); G[k] += (q - G[k]) * .6; g[k] = Math.exp(G[k]); was += m[k]; is += m[k] * g[k] * g[k]; }
+    const s = is > 0 ? Math.max(.4, Math.min(8, Math.sqrt(was / is))) : 1; for (let k = 0; k <= H; k++) g[k] *= s; return g;
   }
   space(end) { const need = end - this.oa; if (need <= this.ola[0].length) return; this.ola = this.ola.map(x => { const y = new Float64Array(x.length * 2); y.set(x); return y; }); this.space(end); }
   pull() { // read the finished part of the stretched sound p times as fast
@@ -1032,6 +1068,11 @@ const levelGain = stems => { const l = loudness(stems); return l == null ? 1 : 1
    copy of their sound, `tid`, made `at` that many half steps. The first copy is never touched. */
 const isBeat = n => /drum|perc|kick|snare|cymbal|\bhats?\b|hi-?hat|\btoms?\b|cajon|shaker|clap|tambo|conga|bongo|\bloops?\b|\bbeats?\b/i.test(n) && !/voc|vox|sing|bass/i.test(n);
 const isVoice = n => /voc|vox|sing|choir|bgv|harmon|alto|tenor|soprano/i.test(n);
+/* How a stem is moved. A voice and a full recording keep their tone colour, so a singer does not turn squeaky or heavy; keyboards and
+   pads go as they are. The number counts improvements: a copy made an older way can be made again. */
+const wayOf = (s, x) => s.stems.filter(y => y.role === 'music' && y.len).length < 2 ? 'mix2' : isVoice(x.name) ? 'voice2' : /bass/i.test(x.name) ? 'bass' : /key|piano|\bpads?\b|synth|string|organ|rhodes|\barp/i.test(x.name) && !/guitar|gtr/i.test(x.name) ? 'plain' : 'mix2';
+const older = (s, x) => { const w = wayOf(s, x); return !!x.tid && x.how !== w && !(x.how == null && !/2$/.test(w)); };
+const canBetter = s => tuned(s) && s.stems.some(x => moves(x) && older(s, x));
 const moves = x => x.role === 'music' && !!x.len && (x.fix == null ? !isBeat(x.name) : !x.fix);
 const tuned = s => !!s.shift && s.stems.some(moves) && s.stems.every(x => !moves(x) || x.at === s.shift && !!x.tid);
 const keyUp = (key, n) => KEYS[((KEYS.indexOf(key) + (n || 0)) % 12 + 12) % 12];
@@ -1942,7 +1983,7 @@ const kindClass = n => { const k = String(n).toLowerCase(); return 'k-' + (/pre/
 /* section buttons in even rows, as many across as stay easy to hit */
 function fitParts() { const J = $('jumps'), n = [...J.children].filter(b => !b.hidden).length, w = J.clientWidth; if (!n || !w) return; const most = Math.max(2, Math.floor((w + 8) / 126)), cols = Math.ceil(n / Math.ceil(n / most)); J.style.gridTemplateColumns = `repeat(${cols},minmax(0,1fr))`; J.classList.toggle('tight', w / cols < 150); }
 function drawStage() {
-  const s = seen(); $('title').textContent = s.title; { const late = s.shift && !tuned(s) && live(s).length; $('keybtn').textContent = late ? 'Make key of ' + keyUp(s.key, s.shift) : 'Key: ' + soundKey(s); $('keybtn').className = late ? 'on' : 'soft'; $('keybtn').disabled = locked; $('keybtn').hidden = placing || ordering; } $('facts').textContent = `Key of ${soundKey(s)}${tuned(s) ? `, ${stepsSaid(s.shift)} from ${s.key}` : ''}, ${s.bpm} bpm, ${s.beats === 6 ? '6/8' : s.beats + '/4'}`; $('tlen').textContent = clock(songLen(s) / RATE);
+  const s = seen(); $('title').textContent = s.title; { const late = s.shift && !tuned(s) && live(s).length, better = canBetter(s); $('keybtn').textContent = late ? 'Make key of ' + keyUp(s.key, s.shift) : 'Key: ' + soundKey(s) + (better ? ', improve it' : ''); $('keybtn').className = late || better ? 'on' : 'soft'; $('keybtn').disabled = locked; $('keybtn').hidden = placing || ordering; } $('facts').textContent = `Key of ${soundKey(s)}${tuned(s) ? `, ${stepsSaid(s.shift)} from ${s.key}` : ''}, ${s.bpm} bpm, ${s.beats === 6 ? '6/8' : s.beats + '/4'}`; $('tlen').textContent = clock(songLen(s) / RATE);
   const lanes = live(s).filter(x => x.role === 'music').length; $('line').style.setProperty('--h', Math.max(128, Math.min(236, 30 + lanes * 28)) + 'px'); const after = beside(1); $('next').dataset.sub = after ? after.title : 'This is the last one'; $('loop').dataset.sub = 'Repeat this section';
   const end = lastBar(s);
   sectionButtons(s, $('blocks'), (x, i) => { const a = i ? pct(s, barPos(s, x.bar)) : 0, b = pct(s, barPos(s, i + 1 < s.sections.length ? s.sections[i + 1].bar : end)); return el('button', { className: kindClass(x.name) + (x.cut ? ' cut' : ''), textContent: x.name, tabIndex: -1, 'data-k': x.id, title: x.cut ? x.name + ', cut' : x.name, style: `left:${a}%;width:${Math.max(0, b - a)}%`, onclick: () => { if (ordering) { chosen = x.cut ? null : x.id; drawOrder(); } else jump(i); } }); });
@@ -2210,15 +2251,15 @@ function askKey(s) {
   if (st.playing) return toast('Stop the song first, then change its key.'); if (!live(s).length) return toast('Add stems to this song first.'); if (s.shift && !tuned(s)) return makeKey(s, s.shift);
   const now = tuned(s) ? s.shift : 0, L = live(s).filter(x => x.role === 'music'), still = L.filter(x => !moves(x)).map(x => x.name), n = $('note'), shut = () => { n.hidden = true; };
   if (!L.some(moves)) return note('No stem moves with the key', 'Every stem of this song is set to stay put. On the Song page, under Stems, choose which ones move with the key.');
-  const grid = () => [1, 2, 3, 4, 5, 6, 0, -1, -2, -3, -4, -5, -6].map(k => el('button', { className: (k === now ? 'on' : 'soft') + (k ? '' : ' own'), 'data-shift': k, onclick: () => { shut(); if (k !== now) makeKey(s, k); } }, el('b', { textContent: keyUp(s.key, k) }), el('small', { textContent: stepsSaid(k) })));
+  const grid = () => [1, 2, 3, 4, 5, 6, 0, -1, -2, -3, -4, -5, -6].map(k => el('button', { className: (k === now ? 'on' : 'soft') + (k ? '' : ' own'), 'data-shift': k, onclick: () => { shut(); if (k !== now || canBetter(s)) makeKey(s, k); } }, el('b', { textContent: keyUp(s.key, k) }), el('small', { textContent: stepsSaid(k) })));
   const G = el('div', { className: 'keygrid' }, ...grid());
-  n.firstElementChild.replaceChildren(el('h2', { textContent: 'Change key: ' + s.title }), el('label', { className: 'row' }, 'The recording is in', pickOne('k-own', KEYS.map(k => [k, k]), s.key, v => { s.key = v; saveSong(s); G.replaceChildren(...grid()); draw(); })), G,
-    el('p', { textContent: (L.length === 1 && !still.length ? 'This song is one recording, so its drums move too. Split it into stems first if you want the drums to stay as they are.' : (still.length ? 'Kept as recorded: ' + still.join(', ') + '. ' : '') + 'The click and the guide voice stay the same.') + ' The speed does not change.' }), el('p', { className: 'note', textContent: 'Up to 3 steps sounds most natural. The recording is kept, so you can always go back.' }), el('div', { className: 'row' }, el('button', { className: 'soft', textContent: 'Close', onclick: shut })));
-  n.hidden = false; (n.querySelector('.keygrid .on') || G.firstChild).focus();
+  n.firstElementChild.replaceChildren(el('h2', { textContent: 'Change key: ' + s.title }), canBetter(s) ? el('div', null, el('p', { textContent: 'This key was made before voices kept their own tone. Make it again to hear the better sound.' }), el('button', { className: 'go', id: 'k-again', textContent: 'Make ' + keyUp(s.key, now) + ' again', onclick: () => { shut(); makeKey(s, now); } })) : '', el('label', { className: 'row' }, 'The recording is in', pickOne('k-own', KEYS.map(k => [k, k]), s.key, v => { s.key = v; saveSong(s); G.replaceChildren(...grid()); draw(); })), G,
+    el('p', { textContent: (L.length === 1 && !still.length ? 'This song is one recording, so its drums move too. For the best sound, split it into stems first: then the drums stay as they are and the voices are moved on their own.' : (still.length ? 'Kept as recorded: ' + still.join(', ') + '. ' : '') + 'The click and the guide voice stay the same.') + ' The speed does not change.' }), el('p', { className: 'note', textContent: 'Voices keep their own tone, but up to 3 steps still sounds most natural. The recording is kept, so you can always go back.' }), el('div', { className: 'row' }, el('button', { className: 'soft', textContent: 'Close', onclick: shut })));
+  n.hidden = false; (n.querySelector('#k-again') || n.querySelector('.keygrid .on') || G.firstChild).focus();
 }
 /* one stem, piece by piece, in a worker of its own where the browser allows one */
 function moveStem(s, x, n, tid, job, tick) {
-  const p = 2 ** (n / 12), kind = isVoice(x.name) ? 'voice' : /bass/i.test(x.name) ? 'bass' : '', most = Math.ceil(x.len / CHUNKLEN); let c = 0;
+  const p = 2 ** (n / 12), kind = wayOf(s, x).replace(/2$|plain/, ''), most = Math.ceil(x.len / CHUNKLEN); let c = 0;
   const keep = async list => { if (job.off) throw new Error('stopped'); await DB.put('pcm', list.map(d => [tid + ':' + c++, d.buffer])); }, get = async i => { const d = await piece(s, x, i, true); if (!d) throw new Error('missing'); return d; };
   const here = async () => { const m = new Shifter(p, x.ch, x.len, kind); c = 0; for (let i = 0; i < most; i++) { await keep(m.feed(await get(i))); tick(i / most); await new Promise(r => setTimeout(r)); } await keep(m.finish()); };
   const away = () => new Promise((ok, no) => {
@@ -2230,14 +2271,14 @@ function moveStem(s, x, n, tid, job, tick) {
   return away().catch(e => { if (!e.blocked || job.off) throw e; return here(); });
 }
 async function makeKey(s, n, quiet) {
-  if (st.playing) return toast('Stop the song first, then change its key.'); const list = n ? live(s).filter(x => moves(x) && !(x.at === n && x.tid)) : [], job = { off: false, stops: [] }, made = [], part = list.map(() => 0), name = keyUp(s.key, n);
+  if (st.playing) return toast('Stop the song first, then change its key.'); const list = n ? live(s).filter(x => moves(x) && !(x.at === n && x.tid && !older(s, x))) : [], job = { off: false, stops: [] }, made = [], part = list.map(() => 0), name = keyUp(s.key, n);
   const load2 = () => { loadedId = null; if (node && cur() === s) load(s); draw(); };
   if (list.length) {
     $('busyx').hidden = false; $('busyx').onclick = () => { job.off = true; job.stops.forEach(f => f()); }; $('busyn').textContent = 'Keep this tab open. The recording itself stays as it is.'; const show = () => busyOn(`Moving ${s.title} to ${name}: ${Math.round(part.reduce((a, b) => a + b, 0) / part.length * 100)}%`, part.reduce((a, b) => a + b, 0) / part.length); show();
     try {
       const wait = list.map((x, i) => [x, i]), lane = async () => { while (wait.length && !job.off) { const [x, i] = wait.shift(), tid = uid(); made.push([x, tid]); await moveStem(s, x, n, tid, job, f => { part[i] = f; if (!job.off) show(); }); part[i] = 1; } };
       await Promise.all(Array.from({ length: Math.max(1, Math.min(phone ? 2 : 4, (navigator.hardwareConcurrency || 4) - 1)) }, lane)); if (job.off) throw new Error('stopped');
-      for (const [x, tid] of made) { if (x.tid) DB.delStem(x.tid).catch(() => {}); x.tid = tid; x.at = n; }
+      for (const [x, tid] of made) { if (x.tid) DB.delStem(x.tid).catch(() => {}); x.tid = tid; x.at = n; x.how = wayOf(s, x); }
     } catch (e) {
       job.off = true; job.stops.forEach(f => f()); setTimeout(() => made.forEach(([, tid]) => DB.delStem(tid).catch(() => {})), 500); busyOff(); $('busyx').hidden = true; $('busyn').textContent = ''; draw();
       if (e && e.name === 'QuotaExceededError') noRoom(e); else toast(e.message === 'stopped' ? 'Stopped. The song is still in ' + soundKey(s) + '.' : e.message === 'missing' ? 'Some audio for this song is missing on this device. Add its stems again on the Song page.' : 'The key could not be changed here. Reload the page and try again.'); if (e.message !== 'stopped') console.error(e); return false;
@@ -2375,7 +2416,7 @@ async function sendSongs(list, label, as, plain) {
     for (const [i, s] of list.entries()) {
       const folder = String(i + 1).padStart(2, '0') + ' ' + safeName(s.title), rows = [];
       for (const [k, x] of s.stems.entries()) {
-        const { env, tid, at, ...row } = x, up = plain && tuned(s) && moves(x); rows.push(row); if (!x.len) continue;
+        const { env, tid, at, how, ...row } = x, up = plain && tuned(s) && moves(x); rows.push(row); if (!x.len) continue;
         busyOn(`Packing ${s.title}, ${x.name}`, n++ / total); await new Promise(r => setTimeout(r));
         row.file = folder + '/' + String(k + 1).padStart(2, '0') + ' ' + safeName(x.name) + '.wav'; const bits = [wavHead(x.ch, x.len)];
         for (let c = 0; c * CHUNKLEN < x.len; c++) { let d = await piece(s, x, c, !plain); if (!d) throw new Error('missing'); if (up) d = d.map(v => Math.max(-32768, Math.min(32767, v * 2))); if (x.ch === 2) { const w = d.length / 2, o = new Int16Array(d.length); for (let j = 0; j < w; j++) { o[2 * j] = d[j]; o[2 * j + 1] = d[w + j]; } d = o; } bits.push(new Uint8Array(d.buffer)); }
@@ -2409,7 +2450,7 @@ async function saveFile(name, data, said) {
   const a = el('a', { href: URL.createObjectURL(data instanceof Blob ? data : new Blob([data])), download: name }); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
 }
 async function saveSetup() {
-  return saveFile(PACK, JSON.stringify({ app: 'count-four', v: 1, songs: [...songs.values()].map(s => ({ ...s, lost: undefined, stems: s.stems.map(({ env, tid, at, ...x }) => x) })), sets, cfg }, null, 1));
+  return saveFile(PACK, JSON.stringify({ app: 'count-four', v: 1, songs: [...songs.values()].map(s => ({ ...s, lost: undefined, stems: s.stems.map(({ env, tid, at, how, ...x }) => x) })), sets, cfg }, null, 1));
 }
 async function loadSetup(f) {
   let d; try { d = JSON.parse(await f.text()); } catch (e) {} const map = readSetup(d); if (!map) return toast('That is not a Count Four set-up file.');
@@ -2470,7 +2511,7 @@ function wire() {
   let from = null; $('line').addEventListener('pointerdown', e => { swallow = false; from = placing || ordering || locked ? null : e.clientX; }); $('line').addEventListener('pointermove', e => { if (from != null && Math.abs(e.clientX - from) > 16) { from = null; swallow = true; if (e.pointerType === 'touch') return; const one = cur().sections.length < 2; toast(one ? 'Place the sections first, then you can move them.' : 'To change the order of the sections, press Change order.', one ? 'Edit sections' : 'Change order', () => { one ? setPlacing(true) : setOrdering(true); tab = 'stage'; draw(); }); } }); for (const n of ['pointerup', 'pointercancel', 'pointerleave']) $('line').addEventListener(n, () => { from = null; });
   { const L = $('line'); for (const t of ['pointermove', 'pointerdown']) L.addEventListener(t, aimMove); for (const t of ['pointerleave', 'pointercancel']) L.addEventListener(t, () => { if (!dragging) aimOff(); }); L.addEventListener('pointerup', e => { if (e.pointerType !== 'mouse' && !dragging) aimOff(); }); let last = 0; L.addEventListener('pointermove', e => { last = e.clientX; }); $('strip').addEventListener('scroll', () => { if (aimAt && !dragging) aimMove({ clientX: last }); else frame(); }); }
   $('keybtn').onclick = () => askKey(cur()); $('zin').onclick = () => setZoom(zoom * 2); $('zout').onclick = () => setZoom(zoom / 2);
-  $('dup').onclick = async () => { const s = cur(); if (!s.demo) return toast('To copy a song, add its stems again under another name.'); const c = { ...structuredClone({ ...s, stems: s.stems.map(({ env, tid, at, ...x }) => x) }), id: uid(), shift: 0, title: s.title + ' copy' }; songs.set(c.id, c); set().ids.push(c.id); saveSong(c); saveCfg(); pick(c.id); };
+  $('dup').onclick = async () => { const s = cur(); if (!s.demo) return toast('To copy a song, add its stems again under another name.'); const c = { ...structuredClone({ ...s, stems: s.stems.map(({ env, tid, at, how, ...x }) => x) }), id: uid(), shift: 0, title: s.title + ' copy' }; songs.set(c.id, c); set().ids.push(c.id); saveSong(c); saveCfg(); pick(c.id); };
   $('del').onclick = () => { const s = cur(); if (songs.size < 2) return toast('Keep at least one song here.'); if (st.playing) return toast('Stop the song first.');
     const was = sets.map(x => [x, x.ids.indexOf(s.id)]); songs.delete(s.id); for (const x of sets) x.ids = x.ids.filter(i => i !== s.id); if (s.demo) cfg.hidden.push(s.id); DB.del('songs', s.id).catch(() => {}); saveCfg(); pick(set().ids[0] || songs.keys().next().value); tab = 'stage'; draw();
     const kill = setTimeout(() => s.stems.forEach(x => dropStem(s, x)), 8000);
